@@ -1,0 +1,628 @@
+% !TeX program = xelatex
+% Standalone source. Run XeLaTeX three times. No external bibliography.
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[margin=29mm,headheight=14pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\usepackage[no-math]{fontspec}
+\setmainfont{Latin Modern Roman}[SmallCapsFont={Latin Modern Roman Caps}]
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}[Scale=0.89]
+\definecolor{ink}{HTML}{174E68}
+\definecolor{refcolor}{HTML}{14645A}
+\usepackage[colorlinks,linkcolor=ink,citecolor=refcolor,urlcolor=ink,
+ bookmarksnumbered=true,pdftitle={The rational Eichler-Shimura problem over number fields: Tate realization and bad Euler factors},
+ pdfauthor={Zhou Xinyi},
+ pdfsubject={Generalized Eichler-Shimura; a reduction and a formal proof dependency analysis}]{hyperref}
+\urlstyle{same}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\numberwithin{equation}{section}
+\newcommand{\A}{\mathbb A}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Oc}{\mathcal O}
+\newcommand{\Nn}{\mathrm N}
+\newcommand{\fn}{\mathfrak n}
+\newcommand{\ff}{\mathfrak f}
+\newcommand{\fp}{\mathfrak p}
+\newcommand{\fP}{\mathfrak P}
+\newcommand{\fm}{\mathfrak m}
+\newcommand{\bQ}{\overline{\Q}}
+\newcommand{\ov}[1]{\overline{#1}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\End}{\mathrm{End}}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\Gal}{\mathrm{Gal}}
+\newcommand{\WD}{\mathrm{WD}}
+\newcommand{\rec}{\mathrm{rec}}
+\newcommand{\Fr}{\mathrm{Fr}}
+\newcommand{\AI}{\mathrm{AI}}
+\newcommand{\Ind}{\mathrm{Ind}}
+\newcommand{\Res}{\mathrm{Res}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\fss}{\mathrm{F\text{-}ss}}
+\newcommand{\Id}{\mathrm{id}}
+\newcommand{\Ram}{\mathsf{R}}
+\newcommand{\HW}{\mathsf{H}}
+\newcommand{\ES}{\mathsf{ES}}
+\newcommand{\projR}{\mathsf{P}_{\rm mat}}
+\newcommand{\projH}{\mathsf{P}_{\rm fe}}
+\newcommand{\sha}{9924a353b78b2920c20fdf585ae0e302d6206451}
+\newcommand{\buildsha}{2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\src}[2]{\href{https://github.com/constantterm/gln/blob/\sha/Challenge.lean\#L#1-L#2}{\textsf{C}\,#1--#2}}
+\newcommand{\srcfile}[2]{\href{https://github.com/constantterm/gln/blob/\sha/#1}{#2}}
+\newcommand{\axid}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\topic}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\vphi}{\varphi}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.35em}
+\clubpenalty=9000\widowpenalty=9000\displaywidowpenalty=9000
+\raggedbottom
+\title[Tate realization and bad Euler factors]{The rational Eichler--Shimura problem\protect\\ over number fields:\protect\\ Tate realization and bad Euler factors}
+\author[Zhou Xinyi]{Zhou Xinyi}
+\date{30 December 2026}
+\thanks{Research draft for author review, based on \cite{Z}. The dependence of the general result on an external Lean proof is specified in Sections~\ref{sec:overview} and~\ref{sec:status}.}
+\keywords{Eichler--Shimura conjecture, Hilbert modular forms, Tate modules, Artin conductors, quaternion algebras, automorphic induction}
+\begin{document}
+\begin{abstract}
+For a rational cuspidal newform of parallel weight two and trivial central character we separate geometric realization from the recovery of the bad Euler factors. A single potentially realized Tate constituent forces the elliptic or indefinite quaternionic alternative. A primitive character summand of a Weil restriction then isolates one finite place in a quotient of functional equations, recovering the local polynomial and the conductor exponent simultaneously. We give an independent proof for dihedral forms over every number field. Over totally real fields the problem is equivalent to potential realization at one prime. For the general statement we derive the conclusion from two explicit projections of a public Lean proof, spelling out the transition to classical objects. The general result depends on that external proof; the dihedral theorem and the reduction theorems do not.
+\end{abstract}
+\maketitle
+
+\section{The statement and its proof dependencies}\label{sec:overview}
+Let $K$ be a number field, $G_K=\Gal(\ov K/K)$, and $q_v=\# k_v$ at a finite place $v$. Take an irreducible unitary cuspidal automorphic representation $\pi$ of $\GL_2(\A_K)$ with trivial central character and conductor $\fn$. Its archimedean types are the discrete series of lowest absolute weight two at real places and the normalized principal series with characters $z/|z|,\bar z/|z|$ at complex places. This is the parallel weight-two convention throughout. For the unitary Satake pair $\{\alpha_v,\beta_v\}$ set
+\begin{equation}\label{eq:normal}
+ a_v=\sqrt{q_v}(\alpha_v+\beta_v),\qquad \alpha_v\beta_v=1
+ \qquad(v\nmid\fn).
+\end{equation}
+Assume $a_v\in\Q$ for all but finitely many $v$. The usual rational-newform hypothesis suffices. Newness means exact conductor, not a test on the size of Hecke eigenvalues in ordinary cohomology. We make no inference of cuspidality from such a test. The two obstructions in \cite{Z} concern that distinction and are not used here.
+
+Write $P_v(\pi,q_v^{-s})=L(s-1/2,\pi_v)^{-1}$ for the inverse local Euler factor. At $v\nmid\fn$ it is $1-a_vT+q_vT^2$ in the variable $T=q_v^{-s}$. For an abelian variety $A/K$ write $P_v(A,T)$ for the polynomial of $H^1$, with geometric Frobenius, and $\ff_A$ for its conductor. A quaternion algebra is \emph{indefinite} if it splits over $\R$.
+
+\begin{conjecture}[Rational generalized Eichler--Shimura, $\ES(\pi)$]\label{conj:ES}
+There exists a $K$-simple abelian variety $A/K$ of dimension $d$ such that
+\begin{equation}\label{eq:target}
+ \ff_A=\fn^d,\qquad P_v(A,T)=P_v(\pi,T)^d\quad\text{at every finite }v.
+\end{equation}
+Either $d=1$ and $\End_K^0 A=\Q$, or $d=2$ and $\End_K^0 A$ is an indefinite quaternion division algebra over $\Q$. Only $d=1$ is possible if $K$ has a real place.
+\end{conjecture}
+
+Here $\End_K^0 A=\End_K A\otimes_{\Z}\Q$; simplicity is over $K$. In particular, the second alternative does not assert geometric simplicity. The assertion implies, for every $v\nmid\fn$,
+\begin{equation}\label{eq:points}
+ \# A(k_v)=(1+q_v-a_v)^d.
+\end{equation}
+Indeed a zero conductor exponent gives good reduction by the Néron--Ogg--Shafarevich criterion, and the point count is $P_v(A,1)$. Our convention for the standard $L$-function gives $L(A,s)=L(s-1/2,\pi)^d$; the archimedean factors also agree. Compare \cite[Conjecture~1]{FS} and \cite[§1]{CDPSV}.
+
+\subsection{Two inputs to the reduction}
+Use the covariant Tate module $V_\ell A=T_\ell A\otimes_{\Z_\ell}\Q_\ell$, its scalar extension $\ov V_\ell A=V_\ell A\otimes_{\Q_\ell}\bQ_\ell$, and $H_\ell(A)=(\ov V_\ell A)^\vee$. Write $F_v$ for arithmetic Frobenius and $\Phi_v=F_v^{-1}$ for geometric Frobenius. Frobenius elements at unramified places are understood up to conjugacy. Put $n_K=[K:\Q]$ and $D_K=|\operatorname{disc}K|$.
+
+\begin{definition}[Potential occurrence, $\Ram(\pi)$]\label{def:R}
+For some rational prime $\ell$ there is an absolutely irreducible continuous two-dimensional representation $W$ of $G_K$ over $\bQ_\ell$, unramified almost everywhere, with
+\begin{equation}\label{eq:frob}
+ \det(X-W(F_v))=X^2-a_vX+q_v\quad\text{almost everywhere}.
+\end{equation}
+For some finite extension $L/K$ and abelian variety $B/L$ there is a nonzero $G_L$-map $W|_{G_L}\longrightarrow\ov V_\ell B$.
+\end{definition}
+
+\begin{definition}[Functional equation, $\HW_K(B)$]\label{def:H}
+For $B/K$ of dimension $g$ put $\Gamma_\C(s)=2(2\pi)^{-s}\Gamma(s)$,
+\[
+ \Lambda_B(s)=\Gamma_\C(s)^{g n_K}\prod_{v<\infty}P_v(B,q_v^{-s})^{-1},
+ \qquad C_B=D_K^{2g}\Nn\ff_B .
+\]
+The product, initially in $\Re s>3/2$, continues meromorphically and for a nonzero constant $w_B$ satisfies
+\begin{equation}\label{eq:FE}
+ \Lambda_B(s)=w_B C_B^{1-s}\Lambda_B(2-s).
+\end{equation}
+Write $\HW_K$ if this holds for every $B/K$. The polynomial and conductor in this definition are the actual geometric ones, including at bad places.
+\end{definition}
+
+\begin{theorem}[Classical reduction]\label{thm:classical}
+The following implications use no result from \cite{GLN}.
+\begin{enumerate}
+\item $\Ram(\pi)$ gives a $K$-simple $A$ with the dimension and endomorphism assertions of Conjecture~\ref{conj:ES}, and its polynomial identity almost everywhere.
+\item $\Ram(\pi)$ and $\HW_K$ imply $\ES(\pi)$. In fact the functional equation is used only for $A$ and one explicitly described abelian variety per exceptional place.
+\item If $K$ is totally real, $\ES(\pi)$ is equivalent to $\Ram(\pi)$, with no functional-equation hypothesis. If $\pi$ is dihedral, $\ES(\pi)$ holds over any $K$ without either hypothesis.
+\end{enumerate}
+Whenever $\ES(\pi)$ holds, the simple solution is unique up to $K$-isogeny even among simple solutions of \eqref{eq:points} almost everywhere, with their own dimensions as exponents.
+\end{theorem}
+
+\begin{theorem}[Deduction from the two formal projections]\label{thm:formal}
+Let $\projR$ and $\projH$ be the matching and functional-equation projections specified in Section~\ref{sec:source}. Then
+\[
+ \projR\Longrightarrow\Ram(\pi),\qquad
+ \projH\Longrightarrow\HW_K,\qquad
+ (\projR\land\projH)\Longrightarrow\ES(\pi).
+\]
+In particular, from $\projR$ alone, for \emph{every} totally real $K$ and every $\pi$ as above there is an elliptic curve $E/K$, unique up to $K$-isogeny, with
+\[
+ \ff_E=\fn,\qquad L_v(E,s)=L(s-1/2,\pi_v)\quad(v<\infty).
+\]
+There is no restriction on the parity of $[K:\Q]$ or on the presence of a finite discrete-series component in this implication.
+\end{theorem}
+
+\topic{Status of the general argument} The two projections are parts of one named theorem in a publicly available \emph{proof object}, not two generally accepted classical theorems. Sections~\ref{sec:source}--\ref{sec:decode} give the specialization from the actual predicates; Section~\ref{sec:status} identifies the proof object, the independent checks reported for it and the limits of the verification here. Thus the general conclusion can be read as a computer-assisted deduction using that external proof, or as the precise implication of Theorem~\ref{thm:formal} without accepting it. We do not give a replacement, solely in the classical literature, for the external derivation of $\projR$ or $\projH$.
+
+\section{A single constituent and the endomorphism algebra}\label{sec:algebra}
+\begin{lemma}[Restriction of scalars]\label{lem:res}
+In Definition~\ref{def:R} one may replace $L$ by $K$ and require an injection.
+\end{lemma}
+\begin{proof}
+After base change to $\ov K$, $\Res_{L/K}B$ is the product of the conjugates of $B$ indexed by the embeddings of $L$ over $K$. Hence its Tate module over $\bQ_\ell$ is the induced representation $\Ind_{G_L}^{G_K}\ov V_\ell B$. Finite-index Frobenius reciprocity changes the given map into a nonzero $G_K$-map from $W$ to this induced module. Its kernel is zero by irreducibility. No extension of an isogeny cocycle and no assumption of normality of $L/K$ is needed. The representation $W$ is then defined over a finite extension of $\Q_\ell$: take the coordinates of a basis of its image and a nonzero maximal minor to compute its action there.
+\end{proof}
+
+\begin{lemma}[Traces of the distinct constituents]\label{lem:center}
+For a $K$-simple abelian variety $A$, set $D=\End_K^0 A$, $E=Z(D)$, and $[D:E]=m^2$. There is a decomposition
+\begin{equation}\label{eq:blocks}
+ \ov V_\ell A\simeq\bigoplus_{\tau:E\hookrightarrow\bQ_\ell} W_\tau^{\oplus m}
+\end{equation}
+with the $W_\tau$ absolutely irreducible and pairwise nonisomorphic. For every good $v\nmid\ell$ there is $c_v\in E$ for which $\tr W_\tau(F_v)=\tau(c_v)$ for every $\tau$. After any finite set is discarded the remaining $c_v$ generate $E$ over $\Q$.
+\end{lemma}
+\begin{proof}
+A nonzero $K$-endomorphism is an isogeny, so $D$ is a division algebra. Faltings's theorems \cite{Fal,AV} give semisimplicity and identify the commutant with
+\[
+ D\otimes_\Q\bQ_\ell\simeq\prod_{\tau:E\hookrightarrow\bQ_\ell}M_m(\bQ_\ell).
+\]
+Indeed, the finite-dimensional image algebra spanned by the Galois action is semisimple since it has a faithful semisimple module, and remains so after scalar extension in characteristic zero. The commutant commutes with scalar extension by linear algebra. The central idempotents and Schur's lemma give \eqref{eq:blocks}, with $E$ acting on the indicated block by $\tau$.
+
+For $e\in E$ consider the $\Q$-linear functional
+\[
+ e\longmapsto m^{-1}\Tr_{V_\ell A}(eF_v).
+\]
+It is rational-valued. Multiply $e$ by an integer to obtain a genuine endomorphism, extend it to the good model by the Néron property, and reduce. Its composite with the $q_v$-power Frobenius of the special fibre computes the integral multiple of this trace on the Tate module by specialization. The characteristic polynomial of that endomorphism is integral \cite[I, Proposition~10.20]{AV}. Divide back by the integer and $m$.
+
+Represent the functional by $e\mapsto\Tr_{E/\Q}(ec_v)$ using the nondegenerate trace pairing. By \eqref{eq:blocks} it is also $\sum_\tau\tau(e)\tr W_\tau(F_v)$. Independence of embeddings gives the claim. If the $c_v$ off a finite set generated a proper subfield of $E$, two distinct embeddings would agree on it. Chebotarev density and Brauer--Nesbitt would identify the two corresponding constituents, a contradiction.
+\end{proof}
+
+\begin{proposition}[Dimension and real type]\label{prop:dim}
+Assume $\Ram(\pi)$. There is a $K$-simple $A$ of dimension $d$ with $\ov V_\ell A\simeq W^{\oplus d}$, $d\in\{1,2\}$ and the endomorphism assertions of Conjecture~\ref{conj:ES}.
+\end{proposition}
+\begin{proof}
+Apply Lemma~\ref{lem:res} and Poincaré reducibility over $K$ to choose a simple factor $A$ on which the map from $W$ has nonzero projection. For one $\tau$ in Lemma~\ref{lem:center} we have $\tau(c_v)=a_v\in\Q$ almost everywhere. Injectivity gives $c_v=a_v$, so $E=\Q$. Comparing dimensions in the sole remaining block gives $2\dim A=2m$. Put $d=m=\dim A$.
+
+After choosing a complex embedding of $K$, $H_1(A(\C),\Q)$ is a left vector space over the division algebra $D$. Thus $d^2\mid 2d$. If the embedding is real, complex conjugation commutes with $D$ and interchanges the two Hodge summands on complexification. Its rational eigenspaces both have dimension $d$ and are $D$-modules. Now $d^2\mid d$, giving $d=1$. For $d=1$ we have $D=\Q$. For $d=2$ a central division algebra of degree two over $\Q$ is a quaternion algebra.
+
+To determine the real type when $d=2$, equation~\eqref{eq:frob} and density give $\det W=\varepsilon_\ell$, the cyclotomic character. Write $\ov V_\ell A=W\otimes U$ where $U$ is a trivial two-dimensional multiplicity space. A $K$-polarization gives a perfect alternating pairing with values in $\bQ_\ell(1)$. The determinant gives such a pairing $b$ on $W$, unique up to scalar by Schur's lemma. Hence the polarization is $b\otimes S$ with $S$ symmetric and nondegenerate on $U$. Under $D\otimes\bQ_\ell=\End U$ the Rosati involution is adjunction for $S$. Its fixed space has dimension three, unchanged by extension of scalars.
+
+If $D\otimes\R$ were Hamilton's quaternions, this fixed space would meet the three-dimensional pure quaternion space nontrivially. A nonzero element $x$ in the intersection satisfies $xx^\dagger=x^2<0$ as a real scalar. This contradicts positivity of the Rosati trace form \cite[I, Theorem~14.3]{AV}. Thus $D$ is indefinite.
+\end{proof}
+
+\begin{corollary}\label{cor:weak}
+The variety of Proposition~\ref{prop:dim} satisfies $P_v(A,T)=P_v(\pi,T)^d$ almost everywhere, independently of the auxiliary prime. Away from a finite set $a_v$ is integral and $|a_v|\leq 2\sqrt{q_v}$.
+\end{corollary}
+\begin{proof}
+Good Frobenius polynomials are integral, independent of $\ell$, and their characteristic roots have modulus $\sqrt{q_v}$. Each root of $X^2-a_vX+q_v$ is therefore integral over $\Z$. Its rational trace is an integer.
+\end{proof}
+
+\begin{lemma}[Uniqueness from counts]\label{lem:uniqueness}
+Let abelian varieties $A,B$ of positive dimensions $d,e$ satisfy the count of \eqref{eq:points} almost everywhere with exponents $d,e$, respectively. Then $A^e\sim_K B^d$. If both are $K$-simple, then $A\sim_K B$.
+\end{lemma}
+\begin{proof}
+The two powers have identical counts almost everywhere. Fix $\ell$. Equality of the continuous class functions $h\mapsto\det(1-h)$ on their Tate modules follows on all of $G_K$ by Chebotarev, and in particular on every positive power of a common good Frobenius away from $\ell$. For one of the powers let $z_1,\ldots,z_r$ be the characteristic roots at such a place. The determinant at the $n$th iterate expands as
+\[
+ \prod_{j=1}^r(1-z_j^n)=\sum_{J\subseteq\{1,\ldots,r\}}(-1)^{|J|}\Big(\prod_{j\in J}z_j\Big)^n.
+\]
+Distinct nonzero bases give linearly independent sequences for $n\geq1$ by the Vandermonde determinant. Among these bases, precisely the singletons have complex modulus $\sqrt{q_v}$ by the Weil bounds. Thus both multisets of roots, including repetitions, agree. Faltings's isogeny theorem gives the assertion, and simplicity gives the last statement.
+\end{proof}
+
+\begin{remark}
+The count alone at a single place would not recover a surface polynomial. It is the common identity on a dense set of Galois conjugacy classes that gives access to all powers of that Frobenius.
+\end{remark}
+
+\section{Isolating a single bad place by a cyclic twist}\label{sec:local}
+We prove the local step separately. It does not posit a Galois representation attached to the automorphic form. Nor does it assume that equality of global Dirichlet series identifies individual local factors of the same norm.
+
+\subsection{Local conventions and estimates}
+Use reciprocity taking a uniformizer to geometric Frobenius for Weil parameters. At $v\nmid\ell$, use $H_\ell(B)$ for the variety and $\rec_{K_v}(\pi_v\otimes|\det|_v^{-1/2})$ for the automorphic representation. For a Weil--Deligne representation $U=(r,N)$ write
+\begin{align}
+ P(U,T)&=\det(1-T r(\Phi_v)\mid(\ker N)^{I_v}),\label{eq:localpol}\\
+ a(U)&=a(r)+\dim r^{I_v}-\dim(\ker N)^{I_v}.\label{eq:cond}
+\end{align}
+Here $a(r)$ includes the Swan term. The two formulas are additive in the sense of multiplication of polynomials and addition of exponents. Frobenius semisimplification changes neither. On the geometric side \eqref{eq:localpol} equals the determinant on $H_\ell(B)^{I_v}$; it is not computed by dualizing $(\ov V_\ell B)^{I_v}$. On the automorphic side the formulas follow from preservation of local $L$- and epsilon factors, with an additive character of conductor zero, and the fact that the norm twist is unramified \cite{Del,HenLL}. Write $a_v(B)$ and $a_v(\pi)$ for these conductor exponents; the latter is $\operatorname{ord}_v\fn$, not the Hecke trace $a_v$.
+
+\begin{lemma}[Separation from the symmetry line]\label{lem:roots}
+If $1-\lambda T$ is a linear factor of $P_v(B,T)$ or of $P_v(\pi,T)$, then $|\lambda|<q_v$.
+\end{lemma}
+\begin{proof}
+For $B$, the $I_v$-invariants of the covariant rational Tate module are the Tate module of the identity component of the special fibre of the Néron model, after tensoring with $\Q_\ell$. Indeed reduction over the strict henselization identifies prime-to-residue-characteristic torsion with that of the special fibre, by the Néron property and unique divisibility of the formal kernel by $\ell$; the finite component group disappears in the inverse limit. The unipotent part contributes nothing. Arithmetic Frobenius on the torus part has roots $q_v$ times roots of unity, and on the abelian part has roots of modulus $\sqrt{q_v}$ by Weil. A polarization gives $H_\ell(B)\simeq\ov V_\ell B(-1)$. Geometric Frobenius on its invariants thus has roots of modulus $1$ or $\sqrt{q_v}$. See \cite[IV, §3]{AV} and \cite{ST}.
+
+Every local component of a cuspidal $\GL_2$ representation is generic. By the unitary classification \cite{JL,BH}, a principal series has inducing exponents of real part zero or $\pm t$ with $0<t<1/2$. Only unramified inducing characters contribute to its Euler factor; after the half shift each root has modulus at most $q_v^{1/2+t}$, taking $t=0$ in the tempered case. A unitary special representation contributes at most one root of modulus one after the shift, and a supercuspidal representation contributes none. Genericity excludes a one-dimensional endpoint. No Ramanujan bound is needed.
+\end{proof}
+
+\begin{lemma}[Deep twists]\label{lem:deep}
+For finitely many Weil--Deligne representations $U_i$ at $v$, of dimensions $n_i$, one can choose a finite-order character $\theta$ of $K_v^\times$ of $p$-power order, $p=\operatorname{char} k_v$, such that for every $j$ prime to $p$,
+\begin{equation}\label{eq:deep}
+ P(U_i\otimes\theta^j,T)=1,\qquad a(U_i\otimes\theta^j)=n_i a(\theta).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The pro-$p$ part of the unit group has positive $\Z_p$-rank, by the local logarithm on a sufficiently deep subgroup. Projecting its torsion-free quotient onto $\Z_p$ and then onto larger finite cyclic quotients gives characters of unbounded conductor, extended trivially over a uniformizer and over the prime-to-$p$ torsion. Choose $b=a(\theta)-1>0$ larger than every upper break of every $r_i$. The kernel is unchanged by a power prime to $p$. In upper numbering, $I_v^b$ acts by a nontrivial scalar character after twisting, and $I_v^u$ acts trivially for $u>b$. Thus for $0\leq u\leq b$ the fixed space is zero, and for $u>b$ it is the full space. The tame contribution is $n_i$, the Swan integral is $n_i b$, and both dimensions in the monodromy correction vanish. This gives \eqref{eq:deep}; see \cite[Chapters IV and VI]{Serre} for the ramification and Artin conventions.
+\end{proof}
+
+\subsection{A geometric realization of an orbit of twists}
+Let $S$ be a finite set of finite places. Fix $v\in S$ and an auxiliary $\ell\ne\operatorname{char}k_v$ with a coefficient identification. Choose $\theta$ as in Lemma~\ref{lem:deep} for the geometric and automorphic parameters at $v$. By the character version of Grunwald--Wang \cite[Chapter X]{AT}, \cite[§2.1]{Wang}, choose a finite-order idele class character $\chi$ with
+\begin{equation}\label{eq:choice}
+ \chi_v=\theta,\qquad \chi_w=1\quad(w\in S\setminus\{v\}\text{ or }w\mid\infty).
+\end{equation}
+We do not prescribe its order, and we allow auxiliary ramification. In particular, the possible doubling of the exponent in Wang's exceptional case poses no restriction. Write $m=\operatorname{ord}\chi>1$, $J=(\Z/m\Z)^\times$ and $h=|J|$. The local order divides $m$, so every $j\in J$ is prime to $p$.
+
+\begin{lemma}[The primitive part]\label{lem:primitive}
+If $A/K$ has dimension $d$, there is an abelian variety $B_\chi/K$ of dimension $dh$ with
+\begin{equation}\label{eq:orbit}
+ H_\ell(B_\chi)\simeq\bigoplus_{j\in J} H_\ell(A)\otimes\chi_\ell^j
+\end{equation}
+for every $\ell$, using any identification of the character values with $\ell$-adic roots of unity.
+\end{lemma}
+\begin{proof}
+Let $L/K$ be the cyclic extension cut out by $\chi$ and $G=\Gal(L/K)$. On $Y=\Res_{L/K}(A_L)$ the group $G$ acts by $K$-automorphisms of the functor of points via the $L$-factor. Over $\ov K$ this permutes the $m$ factors of $A$ by the regular action, commuting with the Galois action by the opposite translations and the diagonal action on $A$. In $\Q[G]$ take the idempotent
+\[
+ e=\frac{1}{m}\sum_{g\in G}\left(\sum_{j\in J}\chi(g)^{-j}\right)g.
+\]
+The inner sum is an integer by Galois invariance and integrality. Orthogonality makes $e$ the sum of the primitive character idempotents. Take the image of $me$ on $Y$ as $B_\chi$. In the isogeny category $Y$ is the product of this image and that for $1-e$. On the geometric product the corresponding summand of the regular representation contains every primitive character once. Dualization or reversing left and right only permutes the set by $j\mapsto-j$. This proves \eqref{eq:orbit} and the dimension claim. In particular we require a functional equation for an actual abelian variety, not for a putative single character summand.
+\end{proof}
+
+\subsection{The quotient of functional equations}
+\begin{proposition}[Recovery at all finite places]\label{prop:local}
+Suppose $\dim A=d$ and $P_w(A,T)=P_w(\pi,T)^d$ off $S$, with $S$ containing all bad places of $A$ and $\pi$. Suppose $\HW_K(A)$ and, for each $v\in S$, $\HW_K(B_\chi)$ for one character as in \eqref{eq:choice} chosen sufficiently deep at $v$. Then \eqref{eq:target} holds.
+\end{proposition}
+\begin{proof}
+Write $\Lambda(\pi,s)$ for the completion of $L(s-1/2,\pi)$ with archimedean factors but without the conductor power. At infinity the real and complex factors are $\Gamma_\C(s)$ and $\Gamma_\C(s)^2$, respectively. The standard functional equation \cite{GJ,JL} is
+\[
+ \Lambda(\pi,s)=w(\pi)C(\pi)^{1-s}\Lambda(\pi^\vee,2-s),\qquad
+ C(\pi)=D_K^2\Nn\fn .
+\]
+The same convention applies to twists. Since $\pi^\vee\simeq\pi\otimes\omega_\pi^{-1}=\pi$, the product for $\pi\otimes\chi^j$, $j\in J$, is self-dual as well. The twists are cuspidal. Consider the meromorphic quotient
+\begin{equation}\label{eq:ratio}
+ F(s)=\frac{\Lambda_A(s)^h\prod_{j\in J}\Lambda(\pi\otimes\chi^j,s)^d}
+ {\Lambda(\pi,s)^{dh}\Lambda_{B_\chi}(s)}.
+\end{equation}
+None of the four products is identically zero, by absolute convergence sufficiently far to the right. Their archimedean factors cancel. Put
+\[
+ R_w(s)=\frac{P_w(\pi,q_w^{-s})^d}{P_w(A,q_w^{-s})},\qquad
+ \Delta_w=a_w(A)-d\,a_w(\pi).
+\]
+For a character $\xi$ let $R_w(s;\xi)$ and $\Delta_w(\xi)$ denote the same comparisons after twisting both local parameters. With geometric reciprocity on both sides, \eqref{eq:orbit} gives a local contribution $R_w(s)^h/\prod_{j\in J}R_w(s;\chi_w^j)$, and a logarithmic conductor exponent $h\Delta_w-\sum_{j\in J}\Delta_w(\chi_w^j)$. One may choose $\ell$ separately at each $w$ with $\ell\ne\operatorname{char} k_w$. The set of characters in the product does not depend on a choice of embedding.
+
+There are three cases.
+\begin{enumerate}
+\item Outside $S$ the two original unramified parameters agree after taking $d$ copies and Frobenius semisimplifying, by the good polynomials. An unramified twist preserves equality. A ramified twist gives polynomial one on both sides and conductor $2d\,a(\xi)$ on both sides. This includes all auxiliary ramification.
+\item On $S\setminus\{v\}$ the twists are trivial. The numerator and denominator comparisons cancel, without any local compatibility at these places.
+\item At $v$ every twisted comparison is trivial by \eqref{eq:deep}. The untwisted term remains.
+\end{enumerate}
+Consequently $F(s)=R_v(s)^h$ first for large $\Re s$, then everywhere meromorphically. The discriminant factors in the functional equations cancel by dimension. The remaining conductor ratio is $q_v^{h\Delta_v}$, so for a nonzero constant $c$,
+\begin{equation}\label{eq:oneplace}
+ R_v(s)^h=c\,q_v^{h\Delta_v(1-s)} R_v(2-s)^h.
+\end{equation}
+By Lemma~\ref{lem:roots} the left side can have zeros or poles only in $\Re s<1$ and the right side only in $\Re s>1$. Neither has any. As $q_v^{-s}$ ranges over $\C^\times$, the rational function $P_v(\pi,T)^d/P_v(A,T)$ has no zero or pole there. It is regular at zero with value one, hence identically one. Equation~\eqref{eq:oneplace} then forces $\Delta_v=0$. The argument holds for each $v\in S$ separately, even for different places above the same rational prime.
+\end{proof}
+
+\begin{remark}
+The equation for $B_\chi$ is essential in this argument. A single functional equation for $A$ could at most directly compare products at the same rational prime and norms of conductor ideals. No base change of the automorphic representation to $L$ is used.
+\end{remark}
+
+\section{The totally real case}\label{sec:real}
+\begin{theorem}[One-prime criterion]\label{thm:real}
+Let $K$ be totally real. In the normalization of Section~\ref{sec:overview}, let $W_{\pi,\ell}$ denote the covariant two-dimensional Galois representation attached to $\pi$. The following conditions are equivalent:
+\begin{enumerate}
+\item $\ES(\pi)$;
+\item for some $\ell$ there exist a finite extension $L/K$ and $B/L$ such that
+\[
+  \Hom_{G_L}(W_{\pi,\ell}|_{G_L},\ov V_\ell B)\ne0;
+\]
+\item for every $\ell$ one has $W_{\pi,\ell}\simeq\ov V_\ell E$ for one and the same elliptic curve $E/K$.
+\end{enumerate}
+In (2) $L$ need not be totally real. The condition is also equivalent to $\Ram(\pi)$.
+\end{theorem}
+\begin{proof}
+We use the classical Galois representation and local--global compatibility theorem for Hilbert modular forms, as summarized in \cite[Theorem~1.1 and Remark~1.2]{New}. All infinite components are discrete series, so for every $v\nmid\ell$ the conclusion is Frobenius semisimplified compatibility, \emph{retaining} monodromy, even when $\pi_v$ is special. In our notation $W_{\pi,\ell}$ is absolutely irreducible, satisfies \eqref{eq:frob}, and, after identification of coefficients,
+\begin{equation}\label{eq:hilbert}
+ \WD_v(W_{\pi,\ell}^{\vee})^{\fss}\simeq
+ \rec_{K_v}(\pi_v\otimes|\det|_v^{-1/2}).
+\end{equation}
+Here we name the dual of the cohomologically normalized representation $W_{\pi,\ell}$: its arithmetic Frobenius has the same characteristic polynomial as geometric Frobenius on cohomology. The half shift is fixed by \eqref{eq:normal}.
+
+Any $W$ in Definition~\ref{def:R} is isomorphic to $W_{\pi,\ell}$ by Chebotarev and Brauer--Nesbitt, so (2) is equivalent to that definition. Under (2), Proposition~\ref{prop:dim} gives $E/K$ because $K$ has a real place. Its Frobenius polynomials away from finitely many places are independent of $\ell$. Comparison with each $W_{\pi,\ell'}$ gives (3) by the same density argument and Faltings semisimplicity. From (3), choose $\ell\ne\operatorname{char} k_v$ for each $v$ and apply \eqref{eq:hilbert}, \eqref{eq:localpol} and \eqref{eq:cond} to get (1); the endomorphism assertion follows from irreducibility and Faltings. Finally (1) gives an elliptic curve with the prescribed good polynomials, hence (3) again.
+\end{proof}
+
+\topic{What the classical theorems supply} The elliptic conclusion for odd degree or for a discrete-series component at some finite place is the Blasius--Hida result recorded in \cite[Theorem~8]{FS}. For odd degree or a prime exactly dividing the level, see also the construction of Zhang \cite[Theorem B and §3.4.4]{Zhang}; the proof there gives the individual good factors. The comparison above supplies the omitted bad factors from an almost-everywhere realization. A statement merely equating two unlabelled Dirichlet series would not suffice for this last inference. Even degree with principal series at all finite places lies outside these simple criteria; see also \cite[§1]{FK}. Equation~\eqref{eq:hilbert} alone is not a construction in the Tate module of an abelian variety.
+
+\section{Dihedral forms over an arbitrary number field}\label{sec:cm}
+This section gives the geometric construction directly. It adapts the character argument in \cite[§6]{Z}; the result here is limited to trivial central character. It does not use $\HW_K$ or the formal projections below.
+
+\begin{theorem}\label{thm:cm}
+If $\pi$ has a nontrivial quadratic self-twist then $\ES(\pi)$ holds. More precisely, write $\pi=\AI_{L/K}\nu$ for the corresponding quadratic induction. There is an imaginary quadratic field $M$ with $L=KM$, $M\not\subset K$, and $H_M\subset L$ for the Hilbert class field $H_M$ of $M$. There is an elliptic curve $E_0/L$ with full complex multiplication by $\Oc_M$ for which $\Res_{L/K}E_0$ is $K$-isogenous to $A^{2/d}$ with $A$ as in Conjecture~\ref{conj:ES}.
+\end{theorem}
+
+\subsection{The inducing character}
+By quadratic base change and automorphic induction \cite[Proposition~2.3.1]{Ram}, \cite[Theorems 3--6 and §2.7]{Hen}, the self-twist gives such an induction from a unitary idele class character $\nu$ of $L$ with $\nu\ne\nu^\sigma$, where $\sigma$ generates $\Gal(L/K)$. A real place of $K$ cannot split because the infinity type is discrete series there. Thus $L$ is totally imaginary. At a complex place of $K$ the two characters upstairs have opposite signs in $(z/|z|)^{\pm1}$, and at a real place the inducing character has one of these two signs. These assertions follow by restriction of the archimedean parameters.
+
+Put $\mu=\nu|\cdot|_{\A_L}^{-1/2}$. With $|z|_\C=z\bar z$, its finite component satisfies
+\begin{equation}\label{eq:type}
+ \mu_f(x)=\prod_{\tau\in\Psi}\tau(x)\quad (x\in L^\times),
+\end{equation}
+where $\Psi$ contains one of each pair of complex conjugate embeddings of $L$. Right composition by $\sigma$ takes $\Psi$ to its complementary type. At unramified primes $\fP$ write $\mu(\fP)$ for the value on a uniformizer, so $|\mu(\fP)|^2=\Nn\fP$. All finite-idele values are in one number field: the character on the compact finite units has finite image, the ray class group is finite, and the principal values lie in the normal closure of $L$ by \eqref{eq:type}.
+
+For an embedding $\iota:\bQ\hookrightarrow\bQ_\ell$ the character
+\[
+ x\longmapsto\iota(\mu_f(x))\prod_{\tau\in\Psi}(\iota\tau)(x_\ell)^{-1}
+ \quad(x\in\A_{L,f}^\times)
+\]
+uses the local factor selected by each $\iota\tau$. It is continuous and kills $L^\times$. By global class field theory for the totally imaginary field $L$ it gives a character $\mu_\ell$ of $G_L$, with arithmetic Frobenius value $\iota\mu(\fP)$ at good primes away from $\ell$. Indeed the profinite reciprocity quotient is the inverse limit of ray class groups, equivalently the finite ideles modulo the closure of $L^\times$. This construction does not require $L$ to be CM.
+
+The representation $W_\ell=\Ind_{G_L}^{G_K}\mu_\ell$ is irreducible. To see that the two inducing characters are different, equality would force equality on all ideals off a finite set and then equality of the products in \eqref{eq:type} for the two complementary types on $1+\fm$, for a suitable nonzero ideal $\fm$. This translate of a full lattice is Zariski dense in the affine space of $L$ over $\Q$ by polynomial interpolation in an integral basis. The embedding linear forms are nonproportional, since each takes the value one at one. Unique factorization contradicts equality. Now apply the index-two irreducibility criterion.
+
+At all $v\nmid\ell$ we have
+\begin{equation}\label{eq:indloc}
+ \WD_v(W_\ell^\vee)^{\fss}\simeq \rec_{K_v}(\pi_v\otimes|\det|_v^{-1/2})
+\end{equation}
+after the coefficient identification extending $\iota^{-1}$. Indeed the correcting factors are absent off $\ell$; dualization and the switch to geometric reciprocity invert the inducing character twice. At a split place take the direct sum; at a nonsplit one take Weil induction. Use compatibility of automorphic induction with local induction \cite[§§1.11--1.15]{Hen} and local Langlands \cite[§7.3]{HenLL}. Inertia is finite and $N=0$, even at ramified places. In particular \eqref{eq:frob} holds.
+
+\subsection{One quadratic field for all the values}
+Remove whole fibres over a finite set of places of $K$ including the ramified places and all exceptions to rationality. If $v$ splits, $\mu(\fP)$ and $\mu(\fP^\sigma)$ are the roots of $X^2-a_vX+q_v$, with product $q_v$, hence are conjugate. If $v$ is inert, an off-diagonal induction matrix has determinant $-\mu(\fP)$, so $\mu(\fP)=-q_v$. It follows that $\mu_f^\sigma=\ov{\mu_f}$ on the retained ideals.
+
+Fix $\gamma\in\Gal(\bQ/\Q)$. The principal type of $\gamma\mu_f$ is $\gamma\Psi$; the preceding finite-idelic construction still gives an $\ell$-adic character $\rho_\gamma$, since only \eqref{eq:type} and the open kernel on finite units are needed. The split and inert computations show that
+\[
+ \rho_\gamma\oplus\rho_\gamma^\sigma\quad\text{and}\quad
+ \mu_\ell\oplus\mu_\ell^\sigma
+\]
+have the same traces at almost all primes of $L$. By density and independence of characters, $\rho_\gamma$ equals one of $\mu_\ell,\mu_\ell^\sigma$. This is one choice for the entire tuple of values. Equality of such avatars implies equality of the corresponding finite-idele characters: equality on the ideals outside a finite set gives equality of types by the lattice argument, and the quotient is then a finite ray class character trivial at almost all primes, hence trivial by Chebotarev. The same reasoning extends $\mu_f^\sigma=\ov{\mu_f}$ to all finite ideles.
+
+The field $M$ generated by all values of $\mu_f$ therefore has degree at most two. Its values cannot all be real, by the same incompatibility of the two complementary types. Thus $M$ is imaginary quadratic. Every $\gamma$ fixing $M$ preserves $\Psi$ by \eqref{eq:type}. If $M\not\subset L$, then $M$ and $L$ are linearly disjoint and $G_M$ acts transitively on the embeddings of $L$, impossible for a half-set. Otherwise its two orbits are distinguished by the restriction to $M$. Replacing $\nu$ by $\nu^\sigma$ if necessary we get
+\begin{equation}\label{eq:norm}
+ \mu_f(x)=N_{L/M}(x)\qquad(x\in L^\times).
+\end{equation}
+As $\sigma$ exchanges the types, it acts nontrivially on $M$. This proves $L=KM$ and $M\not\subset K$.
+
+For every prime $\fP$ outside a modulus for $\mu_f$ take $r>0$ such that $\fP^r=(x)$ with $x$ congruent to one modulo the modulus. Then
+\[
+ (\mu(\fP))^r=(N_{L/M}x)=(N_{L/M}\fP)^r
+\]
+as ideals of $M$. The fractional ideal group is torsion free, so $N_{L/M}\fP$ is principal. By the Artin norm rule the Frobenius at $\fP$ in $LH_M/L$ restricts trivially to $H_M$, hence is trivial. Chebotarev gives $H_M\subset L$; no normality of $L/M$ was used.
+
+\subsection{An elliptic curve upstairs}
+The CM theorem gives $j(\C/\Oc_M)\in H_M$ \cite{MilCM}. Choose $E_*/L$ with this invariant. All geometric endomorphisms are defined over $L$: their tangent scalars belong to $M\subset L$, and the tangent map is injective in characteristic zero. Mark the action of $M$ by these scalars. The CM character theorem \cite[Theorem~10]{ST}, \cite[Theorem~13.1]{Ped} gives an $M$-valued finite-idele character $\kappa$ of $E_*$ of principal type $N_{L/M}$, the determinant of the action of $x\in L^\times$ on $L$ as an $M$-space. Its Frobenius values give the action on the selected CM line at almost all primes; the other line uses the conjugate embedding.
+
+Explicitly, $V_\ell E_*$ has rank one over $M\otimes\Q_\ell$. On finite ideles the action via arithmetic reciprocity is $\kappa(x)N_{L\otimes\Q_\ell/M\otimes\Q_\ell}(x_\ell)^{-1}$: the two characters so defined and those of the curve agree at almost every arithmetic Frobenius, hence everywhere by density.
+
+By \eqref{eq:norm}, $\mu_f/\kappa$ is a finite ray class character with values in $\Oc_M^\times=\operatorname{Aut}(E_{*,\ov L})$ (automorphisms fixing the origin). This group is constant over $L$. Twist $E_*$ by the corresponding cocycle so that, after identifying the geometric curves, the transported Galois action is multiplied by that character. This is ordinary finite Galois descent: use the old descent maps composed with the indicated automorphisms, or the inverse cocycle for the opposite convention. The full unit group matters when $j=0,1728$. The resulting $E_0/L$ satisfies
+\[
+ \ov V_\ell E_0\simeq \mu_\ell\oplus\mu_\ell^\sigma,
+ \qquad \ov V_\ell(\Res_{L/K}E_0)\simeq W_\ell^{\oplus2}
+\]
+by density and induction. Proposition~\ref{prop:dim} gives a simple factor $A$ of the restriction of scalars, of dimension $d=1$ or $2$. At every $\ell$ its Tate module is $W_\ell^{\oplus d}$ after scalar extension, by the displayed decomposition and irreducibility. Hence $\Res_{L/K}E_0\sim_K A^{2/d}$ by Faltings. For each $v$, use \eqref{eq:indloc} with $\ell$ different from the residue characteristic and apply \eqref{eq:localpol}--\eqref{eq:cond}. This proves Theorem~\ref{thm:cm}.\hfill$\square$
+
+\begin{proof}[Proof of Theorem~\ref{thm:classical}]
+Proposition~\ref{prop:dim} and Corollary~\ref{cor:weak} give the first assertion. Apply Proposition~\ref{prop:local} for the second, Theorems~\ref{thm:real} and~\ref{thm:cm} for the third, and Lemma~\ref{lem:uniqueness} for uniqueness.
+\end{proof}
+
+\section{The matching projection and a classical cusp vector}\label{sec:source}
+We now specify the \emph{formal} inputs to Theorem~\ref{thm:formal}. All links labelled \textsf{C} are line ranges in the pinned statement file of \cite{GLN}. They are definitions or target types. The proof entry is \srcfile{Results/Main.lean\#L211-L221}{\code{Results/Main.lean}, lines 211--221}. Write $h$ for
+\begin{center}
+\code{Results.weights\_zero\_one\_iff\_abelian\_varieties}.
+\end{center}
+The target type is at \src{37686}{37690}. We use just the following two consequences of its conjunctions, not an interpretation of its name.
+
+\begin{definition}[Two projections]\label{def:projs}
+\leavevmode
+\begin{enumerate}
+\item $\projR$ is the surjectivity consequence of \code{(h.1.2 K).bijection}:
+for each \code{WeightForm} $f$ over $K$ there exists a \code{Pair} $P$ over $K$ with coefficients in $\C$ such that \code{Matches}$(P,f)$. See \src{19305}{19319}, \src{19331}{19341}.
+\item $\projH$ is \code{(h.2.2.2.1 k).2.2.1 B}: the predicate \code{HasseWeil}$(B)$ for each \code{AbelianVariety} $B$ over each number field $k$ inside $\bQ$. See \src{29356}{29361}, \src{29384}{29385}.
+\end{enumerate}
+\end{definition}
+
+For the first projection, if $e$ is the equivalence of quotients, choose a representative $P$ of $e^{-1}([f])$. The defining equivalence
+\[
+ e([P])=[f]\quad\Longleftrightarrow\quad \code{Matches}(P,f)
+\]
+proves the assertion for the original $f$, not merely for some form in its class. No converse construction of a local representation or equality of finite data at exceptional places is used. The second projection is over all $B$, independently of matching, simplicity or the existence of an attached form. The intermediate conjunct quantified over local Langlands data is not used in either projection.
+
+\subsection{The adelic input}
+\begin{lemma}\label{lem:vector}
+Every $\pi$ in Section~\ref{sec:overview} supplies a \code{WeightForm} whose Satake multiset at almost every $v$ is $\{\alpha_v,\beta_v\}$ of \eqref{eq:normal}.
+\end{lemma}
+\begin{proof}
+The structure at \src{19305}{19311} asks for an actual function, a cofinite spherical Hecke condition, and a differential equation at every embedding. We verify them in that order.
+
+\topic{Function} In \src{3905}{3955} and \src{4037}{4042}, take rank two. The ring \code{Ad} is the product of the archimedean completions and the restricted product of the finite completions, with diagonal $K$ \cite{Mathlib}. An invertible adelic matrix and its inverse are integral outside a finite set. Conversely an element of the restricted product with respect to the integral general linear groups gives such a pair. The topology on units induced by the pair (matrix, inverse) gives exactly this restricted product topology: imposing integrality of both outside a finite set imposes membership in $\GL_2(\Oc_v)$ there. The formula $g\mapsto1+\iota(g-1)$ inserts a local matrix in one slot and the identity elsewhere.
+
+Choose a nonzero factorizable cusp vector $\vphi$ in $\pi$, smooth and finite under an archimedean maximal compact subgroup, and spherical almost everywhere. Its continuous representative is not identically zero. Equalities of continuous translates or Hecke sums that hold almost everywhere hold pointwise by full support of Haar measure. The representative is invariant under left rational matrices and has scalar character one. Rapid decay on Siegel sets modulo the centre gives the required global bound by reduction theory \cite{BJac,MW}. There is just one nontrivial block index, $i=1$. Its unipotent group is the additive adeles, its rational subgroup is the diagonal $K$, and its quotient is compact. The constant term is zero; integration over any of the specified fundamental domains gives zero, since changing a domain on a null set and rescaling Haar measure do not affect vanishing. This verifies every condition in \code{IsCuspForm}.
+
+\topic{Finite places} At a spherical place, write $U_v=\GL_2(\Oc_v)$. The orbit of $tU_v$ under left translation by $U_v$ in \src{3959}{3979} is the finite set of cosets $hU_v$ in $U_v t U_v$. Representatives are immaterial by right invariance. The valuation in \code{Unif} is multiplicative with exponent minus the additive valuation, so the test is $\operatorname{ord}_v(\varpi)=1$. For $i=0,1,2$ the eigenvalues of the three operators are
+\[
+ 1,\qquad q_v^{1/2}(\alpha_v+\beta_v),\qquad \alpha_v\beta_v=1.
+\]
+Indeed for $i=1$ the upper triangular representatives with diagonal $(\varpi,1)$ and upper entry modulo $\varpi$ give $q_v$ terms, the representative with diagonal $(1,\varpi)$ gives one. On the normalized spherical inducing vector the sum is $q_v q_v^{-1/2}\alpha_v+q_v^{1/2}\beta_v$. The last operator is central. These are exactly $q_v^{i(2-i)/2}e_i(\alpha_v,\beta_v)$; changing uniformizer changes no coset. Declare the Satake multiset arbitrarily at the finitely many unused places.
+
+\topic{The two archimedean derivatives} At an embedding $\tau$ choose the multiset $\{1/2,-1/2\}$. To check \src{3988}{4021}, write $D_X\vphi(g)=\left.\tfrac{d}{dt}\vphi(g\exp(tX))\right|_{t=0}$ in the chosen slot. At a real place the source's elementary derivative is $D_{E_{ij}}$, since the imaginary unit in the real scalar structure is zero and the real dimension is one. At a complex place it is
+\[
+ X_{ij}=\tfrac12\big(D_{E_{ij}}-\mathrm iD_{\mathrm iE_{ij}}\big).
+\]
+For the conjugate embedding the sign of the second term changes. These are exactly the two commuting $\mathfrak{gl}_2(\C)$ copies in the complexification of $\mathfrak{gl}_2(\C)$ viewed as a real Lie algebra: $X\mapsto (X,\bar X)$ on the real form. Changing the identification of a real completion with $\R$ does not introduce discontinuous choices, since every automorphism of $\R$ preserves positive squares and fixes $\Q$. At complex places continuity and agreement on $K$ determine the map by density. Smoothness on the invertible locus gives \code{SmoothAt}: extend the smooth function arbitrarily on singular matrices, outside the open locus where derivatives are taken.
+
+\topic{The central polynomial} In both cases write $X_{ij}$ for the indicated matrix-unit operators, now with indices $1,2$. Expanding the permutation sum and the right fold at rank two in \src{4006}{4014} gives the operator
+\begin{equation}\label{eq:capelli}
+ (X_{11}+u+\tfrac12)(X_{22}+u-\tfrac12)-X_{21}X_{12}.
+\end{equation}
+The order of the last two factors matters. Put $Z=X_{11}+X_{22}$, $H=X_{11}-X_{22}$, $E=X_{12}$ and $F=X_{21}$. Then \eqref{eq:capelli} equals
+\[
+ (u+Z/2)^2-\tfrac14\big((H+1)^2+4FE\big).
+\]
+The expression in parentheses commutes with $H,E,F$ by the $\mathfrak{sl}_2$ relations. On a highest weight $(\lambda_1,\lambda_2)$, \eqref{eq:capelli} acts by $(u+\lambda_1+1/2)(u+\lambda_2-1/2)$. Thus by the Harish-Chandra isomorphism its polynomial in the shifted infinitesimal character $(s_1,s_2)$ is $(u+s_1)(u+s_2)$. This calculation of the central polynomial on highest weights does not assume our cusp vector is itself a highest weight vector.
+
+The weight-two discrete series has shifted character $\{1/2,-1/2\}$. On the normalized complex principal series the inducing characters have holomorphic exponents $1/2,-1/2$ and antiholomorphic exponents $-1/2,1/2$. Hence each copy has this same multiset; equivalently, all these modules have the infinitesimal character of the trivial coefficient system \cite{Knapp,GR}. The eigenvalue is $u^2-1/4$ at every embedding, exactly the polynomial in \code{InfAt}. This proves the claim.
+\end{proof}
+
+\subsection{Reading the output without any local automorphic dictionary}
+\begin{lemma}[The Tate predicate]\label{lem:tate}
+For a classical abelian variety $A/K$, a \code{Tate} object at \src{19169}{19177} yields its usual covariant rational Tate module. Conversely every such variety supplies a \code{Tate} object.
+\end{lemma}
+\begin{proof}
+The points in the target of $p$ are morphisms $\operatorname{Spec}\ov K\to A$ over $K$; their multiplicative notation represents the group law. The wrapper \code{Multiplicative} similarly encodes addition. The kernel and range clauses say precisely that $p$ induces
+\[
+ \Q_\ell^N/\Z_\ell^N\xrightarrow{\ \sim\ }A[\ell^\infty](\ov K).
+\]
+The Galois clause gives the ordinary action on points by precomposition with the map of spectra. In particular the matrices preserve the lattice, using both an element and its inverse. The isomorphisms
+\[
+ \Z_\ell^N/\ell^r\Z_\ell^N\longrightarrow A[\ell^r](\ov K),
+ \qquad x\longmapsto p(\ell^{-r}x)
+\]
+commute with reduction on the left and multiplication by $\ell$ on the right. These additive isomorphisms are $\Z/\ell^r\Z$-linear. Their inverse limit identifies the lattice equivariantly and $\Z_\ell$-linearly with $T_\ell A$, hence $N=2\dim A$. Conversely choose a basis of $T_\ell A$ and define $p(\ell^{-r}x)$ by projection to the $r$th torsion level. Compatibility gives a well-defined map, and the same finite-level identities verify the three clauses. This direction also proves nonvacuity when the source universally quantifies over \code{Tate} objects.
+\end{proof}
+
+\begin{proposition}\label{prop:match}
+The formal statement $\projR$ implies $\Ram(\pi)$, with $L=K$.
+\end{proposition}
+\begin{proof}
+Apply $\projR$ to Lemma~\ref{lem:vector}. The object $P.A$ in \src{19092}{19122} is a group scheme proper and geometrically integral over $K$. It is of finite type, smooth by Cartier's theorem in characteristic zero and geometrically connected, hence an abelian variety. Conversely an abelian variety is such a group object. We need not interpret the extra simplicity or centre conditions on $P$ for this implication.
+
+Let $E'=P.E\subset\C$ be the field in \src{19129}{19131}. Fix an abstract isomorphism $\C\simeq\bQ_\ell$ and restrict it to $E'$; it exists by the characteristic and transcendence degrees of these algebraically closed fields. Indeed both have cardinality continuum and the base prime field is countable. In \src{19185}{19188}, \code{MatchesSystem} first gives polynomials over $E'$ which, under inclusion in $\C$, are almost everywhere
+\[
+ (X-\sqrt{q_v}\alpha_v)(X-\sqrt{q_v}\beta_v)=X^2-a_vX+q_v
+\]
+by \src{19072}{19078}. The chosen embedding preserves these rational coefficients. The second clause supplies an actual representation $t$ with this characteristic polynomial almost everywhere. The condition on residue classes $x\mapsto x^{q_v}$ is arithmetic Frobenius. Such lifts exist in the decomposition group, and the condition for $x\mapsto x$ gives unramifiedness. Comparing degrees forces $\dim t=2$; there is no need to invoke a separate rank formula.
+
+At \src{19157}{19183}, \code{Constituent} requires irreducibility over $\bQ_\ell$, a positive number of copies, and an equivariant linear injection of their direct sum into the scalar extension of a \code{Tate} object. Restrict the injection to its first copy and use Lemma~\ref{lem:tate}. This supplies the required $W=t$, including continuity (also inherited from the Tate module). No claim about the centre of the endomorphism algebra is read from the name of a field in the code. Lemma~\ref{lem:center} proves the needed rationality independently.
+\end{proof}
+
+\subsection{An alternative using only the Galois statement over totally real fields}
+The following route is independent of the adelic input lemma and of both projections in Definition~\ref{def:projs}. It uses a different part of the \emph{same} external proof, not an additional hypothesis in Theorem~\ref{thm:formal}. It shows just how little of that proof needs to be translated for the Hilbert modular application.
+
+\begin{proposition}[Alternative Hilbert specialization]\label{prop:hilbertalt}
+For totally real $K$, the forward implication of \code{(h.1.1 K 2).sum}, restricted to rank two and rational integral good polynomials, suffices for $\ES(\pi)$.
+\end{proposition}
+\begin{proof}
+Take $t=W_{\pi,2}$ in Theorem~\ref{thm:real}, in a basis over $\bQ_2$. This theorem supplies absolute irreducibility and continuity without a geometric realization hypothesis. With its Krull topology the absolute Galois group in \src{19067}{19074} acts continuously into the indicated matrix group, as required in \src{19165}{19167}. Irreducibility implies the stable-complement condition of \src{19157}{19161}.
+
+At almost every $v$, the Hecke trace $a_v$ is an integer. Indeed the finite part of $\pi$ occurs in degree $[K:\Q]$ cuspidal cohomology with trivial coefficients, which injects into ordinary complex cohomology \cite{Bo,GR}. Each real discrete series contributes in degree one; take exterior degree zero in any extra split central directions. Pass to a fixed sufficiently small neat sublevel, hyperspecial outside finitely many places. The unnormalized operator at a good place is pullback followed by transfer along the finite Hecke correspondence. It preserves integral cohomology modulo torsion, a finite-rank lattice by Borel--Serre finiteness \cite{BS}. Its eigenvalue on the spherical line is \eqref{eq:normal}, so that the rational eigenvalue is integral. No abelian variety has been presumed to exist.
+
+By Blasius \cite[Theorem~1]{Bl}, the two roots of $X^2-a_vX+q_v$ have modulus $\sqrt{q_v}$. Thus in \src{19287}{19290} take the coefficient field $\Q$ and these integral polynomials off a finite set, assigning arbitrary integral polynomials on the omitted set. There is only one complex embedding of $\Q$. The inertia and arithmetic Frobenius conditions are exactly those of $t$ away from the exceptional set. We have verified \code{WeilOfWeightOne} without invoking any of the general reciprocity or Ramanujan statements in the repository.
+
+Now use the forward implication at \src{19292}{19303}. Its conclusion is an equivariant isomorphism from $t$ to a finite direct sum of nonzero irreducible constituents, each admitting an injection into a Tate module. The sum cannot be empty, and it has only one summand because $t$ is irreducible. By Lemma~\ref{lem:tate} this gives $\Ram(\pi)$ for $\ell=2$. Theorem~\ref{thm:real} completes the argument. In particular no geometric functional equation, comparison of period rings, or identification of a formal local Langlands map enters this specialization.
+\end{proof}
+
+\section{Reading the functional-equation projection}\label{sec:decode}
+The advantage of the twist argument is that we need only the geometric part of the second projection. We will \emph{insert} the usual Tate module and the usual Weil--Deligne representation into universal quantifiers. We need not show that every object admitted by a formal predicate is canonical.
+
+\begin{proposition}\label{prop:hw}
+The statement $\projH$ implies $\HW_K$ for every number field $K$.
+\end{proposition}
+\begin{proof}
+Choose an embedding of $K$ in the algebraic closure of $\Q$, and work over its image $k$, of type \code{Fld} at \src{1002}{1009}. Transport along the field isomorphism preserves valuations, residue degrees, dimensions, discriminants and the Galois action. Represent a given $B/K$ by its proper geometrically integral group scheme over $k$. The natural number $g$ in \src{29356}{29361} is its dimension, since the topological Krull dimension of a finite-type scheme over a field agrees with scheme dimension. Write $Q_v$ and $f(v)$ for the integral polynomials and finite-support exponents in that predicate.
+
+\topic{Tate and inertia} Fix $v$ and take $\ell\ne\operatorname{char}k_v$. In \src{29320}{29327} the predicate \code{ForTate} universally quantifies over a choice of algebraic closure identification, rank, and a representation satisfying \code{IsTate}. Choose an isomorphism over $k$ from $\bQ$ to the algebraic closure used in the definition of $G_k$. Take the basis and lattice of Lemma~\ref{lem:tate}; scalar extension gives \code{IsTate} by \src{24488}{24489}. The operation \code{cohomology} at \src{24501}{24502} transports the inverse transpose, not the original action, as seen in \src{22382}{22387}. Thus we may use $H_\ell(B)$.
+
+Take a maximal ideal over $v$ in the ring of algebraic integers and an arithmetic Frobenius lift $g_v$. Such a choice exists by the usual decomposition group exact sequence. The residue action in \src{29297}{29300} is exactly the condition for this lift. The subspace at \src{7679}{7683} is the common fixed space of inertia. The predicate \code{IsEulerProduct} therefore gives, for all $T$ over $\bQ_\ell$,
+\[
+ Q_v(T)=\det(1-T H_\ell(B)(g_v^{-1})\mid H_\ell(B)^{I_v}).
+\]
+This is polynomial equality over an infinite field. Hence $Q_v=P_v(B,T)$ with the usual convention, not its reciprocal.
+
+\topic{The classical Weil--Deligne pair is an admissible input} For \code{VarietyExponent} use the same $H_\ell(B)$ at the ideal $\fP$ selected by \src{1513}{1518}. The residue field of the algebraic closure is the algebraic closure of the finite residue field. The subgroup \code{WW} of \src{1121}{1133} is the \emph{algebraic} subgroup generated by all lifts of arithmetic Frobenius. The quotient of two lifts is in inertia and every inertial element arises this way. Thus the subgroup is the inverse image of $\Z$ in the decomposition group with quotient $\widehat{\Z}$, namely the Weil group. The test \code{IsDeg} gives the unique integer $a-b$ for the action $x\mapsto x^{q_v^{a-b}}$ on the residue field, with negative powers interpreted by inversion of Frobenius. Consequently $\deg\Phi_v=-1$.
+
+The classical monodromy theorem for $\ell\ne\operatorname{char} k_v$ \cite{Del} provides a pair $(r,N)$, a geometric lift $\Phi_v$ and a nonzero continuous additive tame character $t_\ell:I_v\to\Q_\ell$ after a basis choice, such that
+\begin{align*}
+ H_\ell(B)(\Phi_v^a\sigma)&=r(\Phi_v^a\sigma)\exp(t_\ell(\sigma)N),\quad \sigma\in I_v,\\
+ r(w)Nr(w)^{-1}&=q_v^{\deg w}N.
+\end{align*}
+The first line uses the usual choice $r(\Phi_v)=H_\ell(B)(\Phi_v)$; no Frobenius semisimplification is made at this step. The exponential is a finite polynomial. The inertia kernel of $r$ is open. It contains the intersection with an open normal subgroup of the global Galois group, since the decomposition subgroup has the induced profinite topology. This gives the finite extension required by \code{Smooth} at \src{1144}{1147}. Extend $t_\ell$ arbitrarily outside inertia. The displayed equalities now verify \src{1191}{1196} and \src{1254}{1259}. The matrix extension at \src{2643}{2645} agrees with the given representation on the subgroup fixing $k$ by injectivity of restriction of scalars. Thus the first disjunct of \src{9545}{9547} holds. The equal-residue-characteristic disjunct is never needed.
+
+\topic{Artin and monodromy terms} Use the universal clause in \src{29323}{29324} on this pair and any identification $\bQ_\ell\simeq\C$. In \src{19613}{19617} choose a finite Galois extension $M/k$ killing the inertia of $r$ as above. At the prime below $\fP$ its inertia quotient is $I=I_v/(I_v\cap G_M)$. For $\sigma\ne1$ in $I$, the integer $i(\sigma)$ in \src{7133}{7143} counts indices $i\geq0$ for which
+\[
+ \sigma x-x\in(\fP\cap\Oc_M)^{i+1}\quad\text{for every }x\in\Oc_M.
+\]
+The ring $\Oc_M$ is dense in the completed local ring (reduce modulo successive prime powers), so this is precisely membership in the lower ramification subgroup $I_i$. The identity contributes zero to the trace difference. The sum in the formal statement is therefore
+\begin{align*}
+ \frac1{|I|}\sum_{\sigma\ne1} i(\sigma)\big(\dim r-\tr r(\sigma)\big)
+ &=\sum_{i\geq0}\frac{|I_i|}{|I|}\big(\dim r-\dim r^{I_i}\big)\\
+ &=a(r).
+\end{align*}
+The first equality is averaging over each $I_i$. The remaining difference of dimensions is exactly $\dim r^{I_v}-\dim(\ker N)^{I_v}$ by \src{1234}{1237}. It follows that $f(v)=a_v(B)$ including wild ramification. In particular the product of the prime powers specified by $f$ is the conductor ideal of $B$.
+
+\topic{Analytic normalization} The remaining clauses needed from \src{29356}{29361} are the convergence assertion, complex differentiability of $\Lambda$, and its functional equation. The $\Gamma_\C$ in Mathlib is $2(2\pi)^{-s}\Gamma(s)$ \cite{Mathlib}. The equality with the Euler product is required only in $\Re s>3/2$, where the local inverses are genuine by the geometric bound in Lemma~\ref{lem:roots}; absolute convergence follows from the good Weil bounds. The prescribed $\Lambda$ is entire, so it gives a meromorphic continuation as required. The positive base of the power $1-s$ is $\Nn\ff_B\,D_k^{2g}$; the sign is nonzero. This proves \eqref{eq:FE}. Neither the zero-location clause nor the auxiliary automorphic object in the formal predicate enters the implication.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:formal}]
+Propositions~\ref{prop:match} and~\ref{prop:hw} establish the first two implications. Apply Theorem~\ref{thm:classical} to obtain \eqref{eq:target} for every $K$. For a totally real field, Proposition~\ref{prop:match} and Theorem~\ref{thm:real} alone suffice. In either case Lemma~\ref{lem:uniqueness} gives uniqueness. Newvector theory identifies the exponents of the conductor with those of the exact new level \cite{Cas}. The Euler polynomials yield \eqref{eq:points} at every good place, and the Hodge numbers $(d,d)$ give the asserted archimedean factors.
+\end{proof}
+
+\section{External proof record and scope}\label{sec:status}
+\subsection{What the cited derivation contains}
+There are two distinct tasks: deriving a formula in a formal language and showing that the formula applies to the classical objects of interest. For the latter, the two one-way arguments in Sections~\ref{sec:source} and~\ref{sec:decode} suffice. The former, for the general case, is the external computation. The precise proof reference for both projections is the declaration $h$ in the solution export of \cite{Suth}. The associated source paths below describe the final proof steps; they do not purport to reproduce the entire proof term.
+
+\topic{Matching} In \srcfile{Results/Main.lean\#L211-L221}{the proof of $h$}, the first member $i$ is obtained from \srcfile{Results/Clauses/AbelianVarieties/AbstractNumberField/Main.lean\#L9-L12}{\code{Field.abelianVarieties}} using \code{PeriodTheorem.faltings} and a statement called \code{TheoremB 2}. The latter comes by \srcfile{Results/Clauses/AbelianVarieties/Assembly/ComparisonOfStatements.lean}{comparison} from \srcfile{Motives/AbelianVarieties/ClassicalResults/Assembly/MainTheorems/Main.lean\#L7-L11}{\code{abelian\_main\_theorem\_ell\_two}}. The \srcfile{Motives/Shtukas/AbelianVarieties/Statement/Main.lean}{underlying statement} is a realization result: under its stated conditions on a $2$-adic representation it splits off a finite-image part and realizes a positive number of copies of the complement as a Tate module. This is substantial mathematics. In particular the ordinary Faltings homomorphism theorem alone supplies no such variety.
+
+The last assembly obtains \code{Known} at its second stage from \srcfile{Motives/AbelianVarieties/ClassicalResults/Assembly/MainTheorems/OfVojtaInequality.lean}{the period, isogeny and canonical-lift results}, with a \srcfile{Motives/AbelianVarieties/ClassicalResults/Heights/CanonicalLifts/Main.lean}{height input}, and \srcfile{Motives/AbelianVarieties/ClassicalResults/Assembly/MainTheorems/OfSecondHypotheses.lean}{passes to the first stage}. The similarly named \code{NewformQuaternion} is \emph{not} our input. Its \code{Newform} structure already includes a family of Galois representations. Projecting that result without constructing those fields would not answer the question.
+
+\topic{Functional equation} The fourth member of $h$ is obtained from \srcfile{Motives/AbelianVarieties/ClassicalResults/GaloisRepresentations/WeightOneSystems/Main.lean\#L15-L25}{\code{WeightOneSystems.result}} by supplying the formal Faltings result. The \srcfile{Motives/AbelianVarieties/ClassicalResults/GaloisRepresentations/WeightOneSystems/Statement.lean}{statement module} includes the functional equation for every abelian variety. The fact that a late assembly takes Faltings as an argument does not mean the entire imported development follows from Faltings by that line alone.
+
+\subsection{Identification of the external computation}
+Sutherland's independent report \cite{Suth}, snapshot dated 29 December 2026, 15:31 UTC, identifies the build commit, followed here by the commit in \cite{Z}:
+\begin{center}\small\ttfamily
+\href{https://github.com/constantterm/gln/tree/\buildsha}{\buildsha}\\
+\href{https://github.com/constantterm/gln/commit/\sha}{\sha}.
+\end{center}
+The second is the child of the first and adds only the README. The statement file \code{Challenge.lean} imports Mathlib. The entries filled by \code{sorry} there specify targets; they are not the solution. The comparison configuration designates \code{Results.All} and lists \code{propext}, \code{Classical.choice}, \code{Quot.sound} as permitted axioms. The solution imports \code{Results.Main}. The build uses Lean v4.34.1 and the corresponding Mathlib release.
+
+The solution export includes the transitive dependencies. The report describes a successful \code{con-leche --compare} run and successful checks by \code{nanoda}, \code{con-leche} and the paranoid kernel. The other positive item in its count of five is the challenge export. The ordinary comparator was still running in that snapshot and the two \code{con-ron} runs returned no verdict because of size. In particular this is not a report of eight successful checks. The \href{https://math.mit.edu/~drew/gln/record/check-gln/Results-con-leche-compare/log}{comparison log}, lines 10 and 307, records acceptance of 2,314,919 solution declarations and specifically names $h$ as justified by the solution. It is not a review of the English statement of Conjecture~\ref{conj:ES}.
+
+\topic{Reproducibility} The following SHA-256 identifiers are, in order, those of the target source, configuration, and the uncompressed solution export. The first two have been checked against the pinned files for this draft. The last is quoted from \cite{Suth}.
+\begin{center}\footnotesize\ttfamily
+7192667d9446d5714487fb3907e57df3184e74b949f0810ab0477fc7f0b54e1d\\
+ed38cb3f4b485b1110c11b77529d609d00f75b31283bc1e75ced2452e8e7b18e\\
+c3072ccce91fe4e6e9cd4019a5508ec39d721cca6058f24f0f20f2fb586dc5c7
+\end{center}
+For a fresh check, follow the procedure in \cite{Suth} to export the challenge in the Mathlib-only project, match the solution export to its identifier and compare the two exports. The accompanying source notes give both projection terms and the alternative in Proposition~\ref{prop:hilbertalt}. Comparing source text or matching a file identifier is not a proof check. We have not replayed the large export or mechanically checked the translation of Sections~\ref{sec:source}--\ref{sec:decode}.
+
+\subsection{Conclusion}
+For an arbitrary $K$, the classical part reduces the problem to a single potential Tate occurrence and the indicated geometric functional equations. The latter are used to repair the possible exceptional places, not to produce the variety. For a totally real $K$ the only remaining input to the general case is the occurrence statement. The independent CM construction supplies both the variety and the local comparison for dihedral forms. Beyond the classical cases, the general argument here relies on the external formal proof through Definition~\ref{def:projs}. Without that proof it is a reduction, not an independent resolution of the full conjecture.
+
+\subsection*{Provenance}
+This AI-assisted research draft is adapted from the author-supplied manuscript \cite{Z}. Its purpose is to present the positive statement separately. The matching and analytic projections are credited to \cite{GLN}; the published check record is due to Sutherland. The adaptation has not been peer reviewed. No priority claim is made.
+
+\begin{thebibliography}{99}
+\bibitem{AT} E. Artin and J. Tate, \emph{Class Field Theory}, Benjamin, 1967, Chapter X; reprinted by the American Mathematical Society, 2009.
+\bibitem{Bl} D. Blasius, \href{https://doi.org/10.1007/978-3-8348-0352-8_2}{Hilbert modular forms and the Ramanujan conjecture}, \emph{Noncommutative Geometry and Number Theory}, Aspects Math. E37, Vieweg, 2006, 35--56; \axid{math/0511007}, Theorem~1.
+\bibitem{Bo} A. Borel, Regularization theorems in Lie algebra cohomology. Applications, \emph{Duke Math. J.} 50 (1983), 605--623. For the cuspidal injection see also \href{https://arxiv.org/abs/2407.10859v3}{N. Darshan and A. Raghuram, Cuspidal cohomology of $\GL(n)$ over a number field}, §2, equations (2.3)--(2.5).
+\bibitem{BJac} A. Borel and H. Jacquet, Automorphic forms and automorphic representations, in \emph{Automorphic Forms, Representations and $L$-Functions}, Proc. Sympos. Pure Math. 33, Part 1 (1979), 189--207.
+\bibitem{BS} A. Borel and J.-P. Serre, \href{https://doi.org/10.1007/BF02566134}{Corners and arithmetic groups}, \emph{Comment. Math. Helv.} 48 (1973), 436--491.
+\bibitem{BH} C. J. Bushnell and G. Henniart, \emph{The Local Langlands Conjecture for $\GL(2)$}, Grundlehren 335, Springer, 2006.
+\bibitem{Cas} W. Casselman, On some results of Atkin and Lehner, \emph{Math. Ann.} 201 (1973), 301--314.
+\bibitem{CDPSV} J. Cremona, L. Dembélé, A. Pacetti, C. Schembri and J. Voight, On rational Bianchi newforms and abelian surfaces with quaternionic multiplication, \axid{1907.12103v2}.
+\bibitem{Del} P. Deligne, Les constantes des équations fonctionnelles des fonctions $L$, in \emph{Modular Functions of One Variable II}, Lecture Notes in Math. 349, Springer, 1973, 501--597, especially §8.
+\bibitem{Fal} G. Faltings, \href{https://doi.org/10.1007/BF01388432}{Endlichkeitssätze für abelsche Varietäten über Zahlkörpern}, \emph{Invent. Math.} 73 (1983), 349--366; \href{https://doi.org/10.1007/BF01388572}{erratum}, 75 (1984), 381.
+\bibitem{FK} N. Freitas and A. Kraus, Asymptotic Fermat over almost all real quadratic fields, \axid{2612.28053v1}, §1. Cited for context only.
+\bibitem{FS} N. Freitas and S. Siksek, \href{https://doi.org/10.1112/S0010437X14007957}{The asymptotic Fermat's last theorem for five-sixths of real quadratic fields}, \emph{Compos. Math.} 151 (2015), 1395--1415, Conjecture~1 and Theorem~8; \axid{1307.3162}.
+\bibitem{GJ} R. Godement and H. Jacquet, \emph{Zeta Functions of Simple Algebras}, Lecture Notes in Math. 260, Springer, 1972.
+\bibitem{GR} H. Grobner and A. Raghuram, On some arithmetic properties of automorphic forms of $\GL_m$ over a division algebra, \axid{1102.1872v5}, §§5.5 and 6.1.
+\bibitem{HenLL} G. Henniart, \href{https://www.numdam.org/item/JTNB_2001__13_1_167_0/}{Sur la conjecture de Langlands locale pour $\GL_n$}, \emph{J. Théor. Nombres Bordeaux} 13 (2001), 167--187, §§1.3, 7.3, 7.5.
+\bibitem{Hen} G. Henniart, \href{https://doi.org/10.24033/bsmf.2622}{Induction automorphe globale pour les corps de nombres}, \emph{Bull. Soc. Math. France} 140 (2012), 1--17.
+\bibitem{JL} H. Jacquet and R. P. Langlands, \emph{Automorphic Forms on $\GL(2)$}, Lecture Notes in Math. 114, Springer, 1970.
+\bibitem{Knapp} A. W. Knapp, \emph{Representation Theory of Semisimple Groups: An Overview Based on Examples}, Princeton Math. Series 36, Princeton University Press, 1986.
+\bibitem{MW} C. Mœglin and J.-L. Waldspurger, \emph{Spectral Decomposition and Eisenstein Series}, Cambridge Tracts in Math. 113, Cambridge University Press, 1995.
+\bibitem{AV} J. S. Milne, \href{https://www.jmilne.org/math/CourseNotes/AV.pdf}{\emph{Abelian Varieties}}, v2.0 (2008), I §§10, 14; II §1; IV, Theorems 1.2, 1.3 and 3.5.
+\bibitem{MilCM} J. S. Milne, \href{https://www.jmilne.org/math/CourseNotes/CM.pdf}{\emph{Complex Multiplication}}, v0.10 (2020), introduction and §9.
+\bibitem{Ped} J. S. Milne, Abelian varieties with complex multiplication (for pedestrians), \axid{math/9806172v1}, Theorem~13.1 and Lemma~13.3.
+\bibitem{New} J. Newton, \href{https://doi.org/10.2140/ant.2015.9.957}{Towards local-global compatibility for Hilbert modular forms of low weight}, \emph{Algebra Number Theory} 9 (2015), 957--980, Theorem~1.1 and Remark~1.2; \axid{1409.6535}.
+\bibitem{Ram} D. Ramakrishnan, Modularity of the Rankin--Selberg $L$-series, and multiplicity one for $\mathrm{SL}(2)$, \emph{Ann. of Math.} 152 (2000), 45--111, Proposition~2.3.1; \axid{math/0007203}.
+\bibitem{Serre} J.-P. Serre, \emph{Local Fields}, Graduate Texts in Math. 67, Springer, 1979.
+\bibitem{ST} J.-P. Serre and J. Tate, Good reduction of abelian varieties, \emph{Ann. of Math.} 88 (1968), 492--517.
+\bibitem{Wang} S. Wang, Grunwald--Wang theorem, an effective version, \axid{1401.0389v1}, §2.1. Only the classical existence statement is used.
+\bibitem{Zhang} S.-W. Zhang, Heights of Heegner points on Shimura curves, \emph{Ann. of Math.} 153 (2001), 27--147; \axid{math/0101269}.
+\bibitem{Z} X. Zhou, \emph{Two Obstructions to an Eichler--Shimura Statement over Number Fields: Boundary Cohomology, Rational Dihedral Forms, and Quaternionic Descent}, author-supplied manuscript, 29 December 2026, §§5--7.
+\bibitem{GLN} Anonymous, \href{https://github.com/constantterm/gln/tree/\sha}{\code{constantterm/gln}}, Lean source and formal proof, commits specified in Section~\ref{sec:status}. \srcfile{Challenge.lean}{Target}, \srcfile{comparator.json}{configuration}, \srcfile{Results/All.lean}{solution imports}, \srcfile{Results/Main.lean\#L211-L221}{theorem entry}.
+\bibitem{Mathlib} The Mathlib Community, \href{https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612}{Mathlib for Lean 4}, pinned release v4.34.1. See \href{https://github.com/leanprover-community/mathlib4/blob/v4.34.1/Mathlib/NumberTheory/NumberField/AdeleRing.lean}{the adele ring} and \href{https://github.com/leanprover-community/mathlib4/blob/v4.34.1/Mathlib/Analysis/SpecialFunctions/Gamma/Deligne.lean}{Deligne's gamma factors}.
+\bibitem{Suth} A. V. Sutherland, \href{https://math.mit.edu/~drew/gln/}{\emph{Verification files for Lean proofs of Langlands reciprocity for $\GL_n$ and related results}}, MIT, 29 December 2026. \href{https://math.mit.edu/~drew/gln/exports/SHA256SUMS}{Export identifiers}; \href{https://math.mit.edu/~drew/gln/record/check-gln/Results-con-leche-compare/log}{comparison log}; \href{https://math.mit.edu/~drew/gln/record/check-gln/timeline.txt}{check timeline}.
+\end{thebibliography}
+\end{document}
