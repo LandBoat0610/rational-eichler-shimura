@@ -1,31 +1,50 @@
 # 数域上的有理系数 Eichler–Shimura 问题
 
-**Tate 实现与坏素位的 Euler 因子** · Zhou Xinyi · 2026 年 12 月 30 日研究稿
+[主论文](ES-WeightTwo.pdf) · [权一表示补充论文](WeightOne-Realization.pdf) · [两个障碍与反例](EichlerShimura_Zhou_Xinyi.pdf) · [English](README.md)
 
-[论文 PDF](ES-WeightTwo.pdf) · [论文源码](ES-WeightTwo.tex) · [English](README.md)
+平行权重 2 的有理 Hecke 特征值在什么条件下来自椭圆曲线或四元数阿贝尔曲面？三篇研究稿分别讨论命题的假设、几何实现，以及坏素位的局部因子。
 
-本文讨论平行权重 2、平凡中心特征、算术归一化 Hecke 特征值有理的尖点新形式。第 2 页的定理 1.4 与 1.5 分别列出经典归约和依赖外部形式结果的推论。本文使用 AI 辅助撰写，尚未经同行评审，未宣称一般情形已有独立、无条件的经典证明。
+**证明状态：**主稿对任意数域上的二面体型给出不依赖匿名 Lean 项目的构造。一般情形仍是条件推导。补充稿证明的是几何实现判据，并没有独立构造出全部所需的逼近数据。文稿使用 AI 辅助撰写，未经同行评审，也没有全文形式化。
 
-## 不依赖外部 Lean 仓库的部分
+## 从哪篇读起？
 
-- **定理 5.1：二面体型。** 对有非平凡二次自扭的新形式，文稿在任意数域上用复乘和 Weil 限制给出构造，包括所有有限处的 Euler 多项式和导子。这里不要求额外的几何实现或一般 Hasse–Weil 函数方程。
-- **命题 2.3：从几何实现到维数和自同态代数。** 假如有一个匹配的二维绝对不可约表示，在某个有限扩张上到某个阿贝尔簇的 Tate 模有非零等变映射，就能在原数域上取出所需的单因子。它是椭圆曲线或具有不定四元数除代数作用的曲面。基域只要有一个实嵌入，便只能是椭圆曲线。
-- **引理 2.5：同源唯一性。** 若两个单解满足几乎所有好素位的点数公式，即使事先不规定两者维数相同，也必在原数域上同源。这是唯一性，不是存在性。
-- **命题 3.4：补全坏素位。** 假如几乎处处相合，并且指定的几何函数方程成立，就能用特征扭曲及其对应的阿贝尔簇，逐个恢复例外素位的 Euler 多项式和导子指数。证明该条件推论不需要外部仓库，但函数方程前提并未在此独立证明。
+| 想了解的问题 | 建议阅读 | 文件 |
+|---|---|---|
+| 修正后的命题能证明到哪一步？ | **主论文，17 页。** 第 2 页的[定理 1.4](ES-WeightTwo.tex#L131)是经典归约，[定理 1.5](ES-WeightTwo.tex#L141)说明如何使用外部形式证明。 | [PDF](ES-WeightTwo.pdf) · [源码](ES-WeightTwo.tex) |
+| 为什么高精度逼近能推出几何实现？ | **补充论文，18 页。** 对照第 2 页的[定理 1.2](WeightOne-Realization.tex#L112)和第 15 页的[假设 9.1](WeightOne-Realization.tex#L515)，区分“给定逼近后能推出什么”和“逼近数据从哪里来”。 | [PDF](WeightOne-Realization.pdf) · [源码](WeightOne-Realization.tex) |
+| 为什么要同时要求尖点性和平凡中心特征？ | **反例论文，18 页。** [定理 1.1、1.2](EichlerShimura_Zhou_Xinyi.tex#L97-L106)分别讨论边界上同调和中心特征非平凡的尖点例子。两者都不反驳下文的目标命题。 | [PDF](EichlerShimura_Zhou_Xinyi.pdf) · [源码](EichlerShimura_Zhou_Xinyi.tex) |
 
-## 一般情形缺少哪些输入？
+反例稿与主稿的二面体型部分有重叠。若关心何时得到椭圆曲线、何时得到四元数曲面，另见[反例稿第 6 节的奇异模数判据](EichlerShimura_Zhou_Xinyi.tex#L351-L360)。
 
-| 范围 | 当前证明所需的实质性输入 |
-|---|---|
-| 所有全实数域 | 一个辅助素数上的潜在 Tate 实现。[定理 4.1](ES-WeightTwo.tex#L315) 证明了它与目标等价；等价本身不保证存在性。 |
-| 任意数域的一般路线 | [定义 1.2](ES-WeightTwo.tex#L110) 的潜在 Tate 实现，以及[定义 1.3](ES-WeightTwo.tex#L118) 的函数方程在命题 3.4 指定的有限多个阿贝尔簇上成立。这两项合在一起足够，不表示其他路线也必须使用函数方程。 |
+## 目标命题
 
-对应的外部来源是 [constantterm/gln 的固定证明入口](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Results/Main.lean#L211-L221)。[第 6 节](ES-WeightTwo.tex#L409) 用匹配满射提供几何实现；[第 7 节](ES-WeightTwo.tex#L515) 从几何 Hasse–Weil 命题提取带真实局部因子及导子的函数方程。
+设 $K$ 为数域，$\pi$ 是平行权重 2、中心特征平凡、算术归一化 Hecke 特征值有理的尖点新形式，精确导子为 $\mathfrak n$。在好素位有 $P_v(\pi,T)=1-a_vT+q_vT^2$，其中 $q_v$ 是剩余域的大小。[目标命题](ES-WeightTwo.tex#L93-L99)要求存在定义在 $K$ 上的单阿贝尔簇 $A$，维数为 $d$，满足
 
-**全实域还有替代路线。** [命题 6.5](ES-WeightTwo.tex#L502) 从已有 Hilbert 模形式的 2 进表示出发，经典理论给出整性和纯权一性质；把它实现为 Tate 分量这一步使用外部 `GaloisForm.sum` 的二维正向特例。它可以替代匹配满射，不是要求两个实现结论同时成立。一般全实域结论仍依赖这一实现步骤。
+$$
+\mathfrak f_A=\mathfrak n^d,\qquad P_v(A,T)=P_v(\pi,T)^d\qquad (v\text{ finite}).
+$$
 
-## 怎样复查
+预期的两种情形是椭圆曲线，或者在 $K$ 上的自同态代数为不定四元数除代数的阿贝尔曲面。若 $K$ 有实嵌入，只能是椭圆曲线。
 
-1. [第 8 节](ES-WeightTwo.tex#L560) 和 [Sutherland 的公开检查记录](https://math.mit.edu/~drew/gln/) 给出来源。内核复核的是形式陈述，不是本文自然语言解释。本次没有重跑完整上游证明导出。
-2. [独立商集引理](QuotientStep.lean) 已用 Lean 4.12.0 单独检查。它只证明如何从商集满射选取匹配对象，**不证明满射存在**。[三个投影的源码](Projections.lean) 依赖完整上游项目，未在该项目中编译；不代表全文已经形式化。
-3. [文本核对脚本](check_sources.py) 可用 `python3 check_sources.py --online` 检查固定版本的六份文件和引用行号。它不是内核检查器。排版与离线核对命令见[英文说明](README.md#reproduction)。
+## 哪些论证不需要外部形式证明？
+
+- **二面体型构造。** [主稿定理 5.1](ES-WeightTwo.tex#L343) 对有非平凡二次自扭的形式给出复乘构造，包括所有有限处的 Euler 多项式和导子。
+- **维数与唯一性。** [主稿命题 2.3](ES-WeightTwo.tex#L188) 从潜在 Tate 实现推出维数及自同态代数的限制。[引理 2.5](ES-WeightTwo.tex#L208) 从几乎处处的点数公式推出同源意义下的唯一性；它不保证存在性。
+- **补全坏素位。** [主稿命题 3.4](ES-WeightTwo.tex#L276) 在指定的几何函数方程成立时，逐一恢复例外素位的 Euler 多项式和导子指数。证明这个蕴涵不需要外部仓库，但函数方程本身是前提。
+- **二维表示的判据。** 补充稿针对[强绝对不可约、行列式为圆分特征、具有整系数纯权一 Frobenius 多项式的二维 2 进表示](WeightOne-Realization.tex#L86-L109)。逼近的阿贝尔簇可以定义在不同数域上，但定义域次数、稳定 Faltings 高度及换基代价的增长都要相对精度受控。[命题 8.1](WeightOne-Realization.tex#L462) 处理代数点的选取，不保证存在兼容的 Tate 张量。
+
+## 一般情形还缺什么？
+
+**全实数域。** [主稿定理 4.1](ES-WeightTwo.tex#L315) 将结论等价地归约为一个辅助素数上的潜在 Tate 实现，不用一般 Hasse–Weil 函数方程。对非二面体型，[补充稿推论 10.1](WeightOne-Realization.tex#L567) 进一步将问题表述为受控逼近的存在性。[补充稿第 9 节](WeightOne-Realization.tex#L541-L564) 说明哪些拼接与正性估计仍引用匿名仓库。另一条路线是[主稿命题 6.5](ES-WeightTwo.tex#L502)，直接使用外部 `GaloisForm.sum` 在二维、辅助素数为 2 时的正向蕴涵。两条路线不要求同时成立。
+
+**任意数域。** 主稿的一般路线使用[潜在 Tate 实现](ES-WeightTwo.tex#L110)，并要求所得阿贝尔簇及每个例外素位对应的一个辅助阿贝尔簇满足[指定的几何函数方程](ES-WeightTwo.tex#L118)。这是这条路线的充分条件，不表示其他证明也必须使用同样的函数方程。
+
+## 核对材料
+
+主稿引用 [constantterm/gln 固定版本的总定理](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Results/Main.lean#L211-L221)，补充稿考察其内部的[矩阵匹配条件](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Motives/AbelianVarieties/Shtukas/Abelian/Defs.lean#L35-L57)。形式证明通过内核检查与自然语言解释正确是两个不同问题。见[主稿第 8 节](ES-WeightTwo.tex#L560)及 [Sutherland 的公开复核记录](https://math.mit.edu/~drew/gln/)。此处没有重新核验完整的上游证明导出。
+
+- [反例稿独立检查](EichlerShimuraChecks.lean) 和 [主稿商集引理](QuotientStep.lean) 用 Lean 4.12.0 单独检查。前者仅涉及二元类群算子模型、模 3 矛盾和秩的算术推论；后者仅涉及抽象商集论证。
+- [三个投影项](Projections.lean) 依赖完整上游项目，此处未在该项目中编译。
+- [文本核对脚本](check_sources.py) 检查六份固定文件及主稿引用行号，不检查证明项。三篇稿件的排版与复核命令见[英文说明](README.md#reproduction)。
+
+欢迎指出问题。反馈时请附上稿件名称、定理或公式编号，以及希望核查的具体步骤。
