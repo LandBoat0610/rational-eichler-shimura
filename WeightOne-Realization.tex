@@ -1,0 +1,603 @@
+% !TeX program = xelatex
+% Standalone. Run XeLaTeX three times. No shell escape or external bibliography.
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[margin=29mm,headheight=14pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\usepackage[no-math]{fontspec}
+\setmainfont{Latin Modern Roman}[SmallCapsFont={Latin Modern Roman Caps}]
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}[Scale=0.88]
+\definecolor{ink}{HTML}{13496B}
+\definecolor{refs}{HTML}{156452}
+\usepackage[colorlinks,linkcolor=ink,citecolor=refs,urlcolor=ink,bookmarksnumbered,
+ pdftitle={From 2-adic approximation to abelian varieties: a rank-two criterion in weight one},
+ pdfsubject={Companion note on the rational Eichler-Shimura problem}]{hyperref}
+\urlstyle{same}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\A}{\mathcal A}
+\newcommand{\G}{\mathcal G}
+\newcommand{\T}{\mathcal T}
+\newcommand{\B}{\mathcal B}
+\newcommand{\M}{\mathrm M}
+\newcommand{\Nn}{\mathrm N}
+\newcommand{\Fr}{\mathrm{Fr}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\ov}[1]{\overline{#1}}
+\newcommand{\htF}{h_{\mathrm F}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\KK}{\overline K}
+\newcommand{\app}{\mathsf{A}}
+\newcommand{\occ}{\mathsf{T}}
+\newcommand{\mat}{\mathsf{M}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\topic}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\rev}{9924a353b78b2920c20fdf585ae0e302d6206451}
+\newcommand{\source}[4]{\href{https://github.com/constantterm/gln/blob/\rev/Motives/#1.lean\#L#2-L#3}{#4}}
+\newcommand{\up}[4]{\source{AbelianVarieties/Shtukas/#1}{#2}{#3}{#4}}
+\newcommand{\cl}[4]{\source{AbelianVarieties/ClassicalResults/#1}{#2}{#3}{#4}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.35em}
+\clubpenalty=9000\widowpenalty=9000\displaywidowpenalty=9000
+\raggedbottom
+\title[From approximation to abelian varieties]{From $2$-adic approximation to abelian varieties:\protect\\ a rank-two criterion in weight one}
+\author{Companion note to the manuscript of Zhou Xinyi}
+\date{30 December 2026}
+\thanks{AI-assisted research draft for review. The approximation theorem needed for the general application remains external. The original formal development is credited to \cite{gln}.}
+\keywords{Tate modules, weight-one representations, isogeny bounds, potential equivalence, Eichler--Shimura}
+\begin{document}
+\begin{abstract}
+Consider a strongly absolutely irreducible two-dimensional $2$-adic Galois representation with integral rational weight-one Frobenius polynomials and cyclotomic determinant. We give a criterion for its occurrence in the Tate module of an abelian variety. The approximating varieties have fixed dimension but may be defined over varying fields. The precision must dominate the logarithms of the field degree, the stable Faltings height and the loss from changing lattices. A graph-isogeny argument applied also to pairs of conjugates descends a four-dimensional conjugation representation to the fixed ground field. Its traces can then be tested at a fixed finite set of primes. We also translate a portion of the gluing argument in the anonymous Lean development and identify the geometric approximation input not proved here. This is not an independent proof of general weight-one realization.
+\end{abstract}
+\maketitle
+
+\section{The problem and the precise criterion}\label{sec:criterion}
+The issue in the rational Eichler--Shimura problem is not just the construction of a Galois representation. One needs a map from it into the Tate module of an actual abelian variety. A family of congruences with such modules is not by itself enough. We ask how little control on a family of congruences suffices, and which part of the proposed construction in \cite{gln} is responsible for that control.
+
+Let $K$ be a number field, $G_K=\Gal(\KK/K)$, $E/\Q_2$ a finite extension, $|2|_2=1/2$, and $\chi$ the $2$-adic cyclotomic character. All Frobenius elements are arithmetic. For an abelian variety $A$ use the covariant module $T_2A$, $V_2A=T_2A\otimes\Q_2$, and $V_E A=V_2A\otimes_{\Q_2}E$. Heights $\htF$ are stable logarithmic Faltings heights, with one fixed additive normalization. Write $\htF^+(A)=\max(1,\htF(A))$.
+
+Fix a continuous representation $W:G_K\to\GL_2(E)$ with the following properties:
+\begin{enumerate}
+\item $W$ remains absolutely irreducible on every open subgroup of $G_K$;
+\item $\det W=\chi$;
+\item outside a fixed finite set $S$ containing the places above 2, $W$ is unramified and, with $q_v=\#k_v$,
+\begin{equation}\label{eq:good}
+ \det(X-W(F_v))=X^2-a_vX+q_v,\quad a_v\in\Z,\quad |a_v|\le 2\sqrt{q_v}.
+\end{equation}
+\end{enumerate}
+No Hodge--Tate condition is imposed. We fix a stable lattice for $W$, hence integral matrices with integral inverses. Write $D_r(x)=\operatorname{diag}(x,\ldots,x)$ with $r$ two-by-two blocks. Use maximum entry norms; these are submultiplicative without dimension factors. For a group representation $U$, $\Ad U$ denotes conjugation on the \emph{whole} endomorphism space, not just its trace-zero part.
+
+\begin{definition}[Occurrence and approximation]\label{def:app}
+Write $\occ(W)$ if for some finite $L/K$ and abelian variety $A/L$ there is a nonzero $G_L$-map $W|_{G_L}\to V_E A$. One may equivalently extend scalars to $\ov\Q_2$, since a space of intertwiners is cut out by finitely many linear equations.
+
+Write $\app(W)$ if for some fixed $g\ge1$ there are sequences of finite extensions $L_i/K$, abelian varieties $A_i/L_i$ of dimension $g$, integers $n_i\to\infty$, and $E$-linear isomorphisms $S_i:V_E A_i\to E^{2g}$ such that
+\begin{equation}\label{eq:cost}
+ H_i=\max\{2,[L_i:\Q],\htF^+(A_i),\norm{S_i},\norm{S_i^{-1}}\},\qquad \log H_i=o(n_i),
+\end{equation}
+\begin{equation}\label{eq:approx}
+ \sup_{s\in G_{L_i}}\norm{S_i T_i(s) S_i^{-1}-D_g(W(s))}\le 2^{-n_i}.
+\end{equation}
+Here $T_i$ is the action on $T_2A_i$ in an integral basis. Neither a common field of definition nor compatible maps between different indices are required.
+\end{definition}
+
+\begin{theorem}[A criterion at one prime]\label{thm:main}
+Under the three hypotheses above, $\app(W)$ is equivalent to $\occ(W)$. More precisely, for every sequence in Definition~\ref{def:app}, for all sufficiently large $i$ there is a finite extension $L'_i/L_i$ such that
+\begin{equation}\label{eq:actual}
+  V_E A_i|_{G_{L'_i}}\simeq (W|_{G_{L'_i}})^{\oplus g}.
+\end{equation}
+If either condition holds, $W$ occurs over $K$ itself. There is a $K$-simple abelian variety $B$ with $V_E B\simeq W^{\oplus d}$, where $d=\dim B\in\{1,2\}$. If $K$ has a real place then $d=1$.
+\end{theorem}
+
+\topic{Logical scope} Theorem~\ref{thm:main} is a statement about \emph{given} approximations. Its proof in Sections~\ref{sec:graph}--\ref{sec:finish} uses classical results, not the anonymous library. The difficult existence assertion that such approximations can be constructed from \eqref{eq:good} is not part of the theorem. Sections~\ref{sec:matches}--\ref{sec:map} go inside the source of \cite{gln}, rather than invoking its final realization statement. They derive a sufficient approximation criterion from its matrix conditions, give a finite counting argument used in gluing, and specify which inputs to that argument are not re-proved. The two directions of the criterion should prevent any confusion between reformulating existence and establishing it.
+
+\begin{remark}[Why the rate matters]
+Take any elliptic curve $A/K$ and a representation $W$ with an integral lattice. Over the compositum of the fields trivializing the two actions modulo $2^n$, the two matrices agree modulo $2^n$ in arbitrary integral bases. This works at every $n$, without any relation between the two representations. Even killing the determinant requires containing $K(\mu_{2^n})$ in this construction, so $[L_n:\Q]\ge 2^{n-1}$. This argument does not give \eqref{eq:cost}. Nor does matching a single reduction at each of infinitely many different primes give \eqref{eq:approx}.
+\end{remark}
+
+\topic{Strategy} The field of the approximation moves, so a Chebotarev test set on it could grow too quickly. We use the variety $A_i\times{}^\sigma A_i$ for each $\sigma\in G_K$ to show that all the conjugates are isogenous. We descend not an abelian variety but a four-dimensional algebra on which the ambiguity in choosing the isogenies acts trivially. Uniform potential good reduction away from $S$ and the arithmetic of the descended traces then allow a single finite test over $K$.
+
+\section{Graphs and the geometric commutant}\label{sec:graph}
+In the proof we abbreviate $n=n_i$. A scalar bound $P_i\ge1$ is \emph{controlled} if $\log P_i=o(n_i)$. An error is \emph{small} if its norm is bounded by $2^{-n_i}P_i$ for a controlled $P_i$. All such bounds are uniform in group elements and in the places under consideration. We write $X\simeq_*Y$ for small difference, not for isomorphism. A fixed number of additions and multiplications by controlled quantities preserve smallness. Multiplying a matrix of controlled norm by a power of 2 to make it integral, then undoing that multiplication, costs only a controlled factor.
+
+We use the one-sided isogeny theorem of Masser--Wüstholz in the form of Gaudron--Rémond \cite[Théorème 1.4]{GR}; see also \cite[Theorem 2.1, Remark 2.2]{Lom}. For abelian varieties $Y,X$ of fixed dimension isogenous over a number field $F$, there is an $F$-isogeny $Y\to X$ of degree bounded by a polynomial in $[F:\Q]$ and $\htF^+(X)$, with constants depending on the dimension. It is the height of the \emph{target} that is required. This matters for the large graph quotients below.
+
+\begin{lemma}[A graph test]\label{lem:graph}
+Let $Z/F$ be an abelian variety, $T=T_2Z$, $C_Z=\End^0_{\KK} Z$ and
+\[
+ H_Z=\End_{C_Z\otimes\Q_2}(V_2Z)\subset\End_{\Q_2}(V_2Z).
+\]
+If $u\in\End_{\Z_2}T$ commutes with $G_F$ modulo $2^m$, then
+\begin{equation}\label{eq:graph}
+ b[h,u]\in2^m\End_{\Z_2}T\qquad(h\in H_Z\cap\End_{\Z_2}T)
+\end{equation}
+for some power of two $b$ bounded by a polynomial in $[F:\Q]$ and $\htF^+(Z)$ for fixed dimension. The bound is independent of $u$ and $m$.
+\end{lemma}
+\begin{proof}
+Let $\pi:Z^2\to Y$ be the quotient by the graph of $u$ on $Z[2^m]$. The graph is Galois stable, so the quotient is defined over $F$. Via $V_2\pi$, the inverse image of $T_2Y$ is
+\[
+ \Lambda=T^2+2^{-m}\{(x,ux):x\in T\}.
+\]
+Indeed the induced kernel on $V_2(Z^2)/T^2$ is that graph. Take a small-degree isogeny $s:Y\to Z^2$ as above, put $D=\deg s$, $b=2^{\ord_2 D}$ and $a=V_2(s\pi)$. Then $bT^2\subset a\Lambda\subset T^2$, since $D$ kills the cokernel of $T_2s$. As $\htF(Z^2)=2\htF(Z)$ the asserted bound follows. The operator $h\oplus h$ commutes with $a$, whose blocks lie in $C_Z$. Thus
+\[
+ a b(h\oplus h)\Lambda=b(h\oplus h)a\Lambda\subset bT^2\subset a\Lambda.
+\]
+Cancel $a$, apply to $2^{-m}(x,ux)$ and subtract $2^{-m}(bhx,u bhx)$. The intersection of $\Lambda$ with $0\oplus V_2Z$ is $0\oplus T$, proving \eqref{eq:graph}.
+\end{proof}
+
+The same estimate holds after tensoring the integral lattices with $\OO_E$. To see this, use a fixed $\Z_2$-basis of $\OO_E$ to expand $u$ and $h$. The equations defining $H_Z$ are over $\Q_2$, so the coefficients of $h$ belong to its integral intersection. For $u$ the congruence modulo the \emph{rational} power $2^m$ is coefficientwise. Apply the lemma to all pairs of coefficients, taking the largest of the required powers of two. This explains why no splitting assumption on the original $\Q_2$-algebra of $W$ is needed.
+
+\begin{lemma}[A uniform spanning estimate]\label{lem:span}
+There is a constant $c$ depending on $W$ such that for every open subgroup $J\subset G_K$ of index $D$, the $\OO_E$-span of $W(J)$ contains
+\[
+  2^{c+\lfloor\log_2 D\rfloor}\M_2(\OO_E).
+\]
+\end{lemma}
+\begin{proof}
+By absolute irreducibility on the open subgroup where $W$ is the identity modulo $4$, Burnside's theorem gives four elements $\gamma_j$ there with $M_j=W(\gamma_j)$ an $E$-basis of $\M_2(E)$. Their integral span contains $2^c\M_2(\OO_E)$ for some fixed $c$. For each $j$ there is an integer $1\le m\le D$ with $\gamma_j^m\in J$ by the coset action, without normality. Write $M_j=1+4X$. Cayley--Hamilton gives $X^a=u_a+v_aX$ with integral scalar coefficients. Then $M_j^m=u+vM_j$ with $u$ integral and
+\[
+ v=m+\sum_{a=2}^m \binom ma 4^{a-1} v_a,\qquad |v|_2=|m|_2.
+\]
+For the last equality divide by $m$ and use $\binom ma/m=\binom{m-1}{a-1}/a$ and $2(a-1)>\ord_2a$. Since the identity is in $W(J)$, the integral span contains $2^{\lfloor\log_2 D\rfloor}M_j$ for every $j$.
+\end{proof}
+
+\begin{proposition}[Four-dimensional commutant]\label{prop:comm}
+Suppose $Z/F$ of dimension $r$ is one of a sequence satisfying \eqref{eq:cost}--\eqref{eq:approx} with $r$ in place of $g$, allowing a small error in place of $2^{-n}$. Use its comparison matrix $S_Z$ as coordinates. For large indices, $H_Z$ is central simple of dimension four over $\Q_2$, and $C_Z$ is central simple of dimension $r^2$ over $\Q$. Projection $p$ to the first two-by-two diagonal block identifies $S_Z H_{Z,E} S_Z^{-1}$ linearly with $\M_2(E)$, where $H_{Z,E}=H_Z\otimes E$. In these coordinates, uniformly for every $h$ in this space,
+\begin{equation}\label{eq:closealg}
+ \norm{h-D_r(p(h))}\le \eta_i\norm h,\qquad \eta_i=2^{-n_i+o(n_i)}.
+\end{equation}
+The estimate applies uniformly also to a family at each index with common bounds.
+\end{proposition}
+\begin{proof}
+Consider the matrices $U_{jk}$ which move the $k$th two-dimensional block identically to the $j$th and kill the others. In the Tate basis their norms are controlled, and their commutators with $G_F$ are small because $D_r(W(s))$ commutes with them. Multiply each by a controlled power of two to clear denominators. Its reduction modulo $2^m$ is equivariant with $m=n-o(n)$, rounding down if necessary. Apply Lemma~\ref{lem:graph} over $\OO_E$, first for $h$ of norm one in the comparison coordinates, clearing its denominators in the Tate basis as well. Undo the scalings and conjugate back. The degree bound and all lattice losses are controlled, so $[h,U_{jk}]$ is small uniformly. The diagonal block idempotents bound the off-diagonal entries of $h$, and the remaining units bound the differences of diagonal blocks. Scaling by an entry of maximal norm gives \eqref{eq:closealg}. Since $\eta_i<1$, $p$ is an isometric injection.
+
+All geometric endomorphisms are defined over an extension $F'/F$ of degree bounded in terms of $r$ alone. Indeed Galois acts through a finite group on the finite free abelian group $\End_{\KK} Z$ of rank at most $4r^2$. Reduction modulo three is injective on a finite subgroup of $\GL_m(\Z)$, by torsion-freeness of the level-three kernel. Consequently $[F':K]$ is controlled. For $s\in G_{F'}$ the Tate action belongs to $H_Z$. By Lemma~\ref{lem:span}, each matrix unit of $\M_2(E)$ is a linear combination of $W(s)$ for these $s$ with controlled coefficients. The same combinations on the Tate side are small perturbations of the four repeated matrix units. The number of terms causes no loss by the ultrametric inequality. Thus $p$ is onto.
+
+In the basis given by $p^{-1}$ of the four matrix units, the structure constants converge to those of $\M_2(E)$, by \eqref{eq:closealg}. The centre is the kernel of the linear equations of commutation with these basis elements. A nonzero minor of rank three at the limit remains nonzero. The centre therefore has dimension one, the identity giving the lower bound. Poincaré reducibility makes $C_Z$ semisimple, and the commutant of its faithful action is semisimple with the same centre after extension to $\Q_2$. This gives central simplicity on both sides. The double centralizer theorem gives $\dim_\Q C_Z=(2r)^2/4=r^2$ and an isomorphism
+\begin{equation}\label{eq:dc}
+ (C_Z\otimes\Q_2)\otimes_{\Q_2}H_Z\xrightarrow{\ \sim\ }\End_{\Q_2}(V_2 Z)
+\end{equation}
+by multiplication. In particular $Z$ is geometrically isotypic.
+\end{proof}
+
+\section{Descent on the commutant}\label{sec:desc}
+Fix an index large enough for Proposition~\ref{prop:comm} and suppress it. Write $A=A_i$, $L=L_i$, $S_A=S_i$, $C=C_A$, $H=H_A$. The bound $[L:\Q]=2^{o(n)}$ does not give a comparable bound for the normal closure. Instead we use composita involving only two fields at a time.
+
+\begin{proposition}\label{prop:desc}
+Every ${}^\sigma A$ for $\sigma\in G_K$ is geometrically isogenous to $A$. There is a continuous representation $R:G_K\to\Aut_{\Q_2\text{-alg}}(H)$ whose restriction to $G_L$ acts by conjugation by $T_i$. In the first-block coordinates of Proposition~\ref{prop:comm} on $H_E$ one has
+\begin{equation}\label{eq:ad}
+ R(\sigma)\simeq_*\Ad W(\sigma)\qquad(\sigma\in G_K)
+\end{equation}
+uniformly.
+\end{proposition}
+\begin{proof}
+Let $j_\sigma:T_2A\to T_2({}^\sigma A)$ be Galois transport. On the conjugate choose coordinates
+\[
+ S_\sigma=D_g(W(\sigma)) S_A j_\sigma^{-1}.
+\]
+Indeed for $s\in G_{\sigma L}$, transport turns its action into that of $\sigma^{-1}s\sigma$ on $A$, so in these coordinates the conjugate satisfies the very same approximation to $D_g(W(s))$. Form
+\[
+ Z=A\times{}^\sigma A\quad\text{over }L\,\sigma L.
+\]
+Its degree of definition is at most $[L:\Q]^2$, its height is twice that of $A$, and the product comparison has the same bounds uniformly in $\sigma$. Proposition~\ref{prop:comm} applies simultaneously to all these products. Since $Z$ is geometrically isotypic and the two factors have equal dimension, choose a geometric quasi-isogeny $f_\sigma:{}^\sigma A\to A$, i.e. an invertible element of $\Hom_{\KK}({}^\sigma A,A)\otimes\Q$ in the isogeny category.
+
+Define $R(\sigma)$ on $H$ by conjugation by $U_\sigma=V_2(f_\sigma)j_\sigma$. This normalizes $C$ and hence its commutant. Changing $f_\sigma$ multiplies $U_\sigma$ on the left by an element of $C^\times$, which acts trivially on $H$. The same observation applied to $f_\sigma{}^\sigma f_\tau f_{\sigma\tau}^{-1}$ proves the group law. On $G_L$ one may take the identity quasi-isogeny, giving continuity on an open subgroup and therefore on $G_K$.
+
+It remains to show \eqref{eq:ad} without a size estimate on $f_\sigma$. Elements of $H_Z$ are block diagonal, by the two geometric projection idempotents, with blocks in $H_A$ and $H_{{}^\sigma A}$. Over $E$ both block projections are injective by \eqref{eq:closealg}, and hence are isomorphisms by dimension. In the first-block coordinates of the two factors the resulting map from the second to the first differs from the identity by a small operator: every diagonal two-by-two block of a common element is close to the first with the same relative error. The off-diagonal geometric map $f_\sigma$ commutes with this common element in the sense $h_1 f_\sigma=f_\sigma h_2$. Thus the map from the second block to the first is exactly conjugation by $f_\sigma$. On the other hand, in the chosen coordinates, transport by $j_\sigma$ is exactly conjugation by $W(\sigma)$ on the first block. Their composite gives \eqref{eq:ad}.
+\end{proof}
+
+\section{A fixed set of ramified places}\label{sec:ram}
+To test $R$ over $K$ we must exclude new bad places even if their norms tend to infinity with the index. Merely proving eventual unramifiedness at each fixed place would not suffice.
+
+\begin{lemma}[The elliptic bound]\label{lem:ell}
+Let $D/F$ be an elliptic curve and $w$ a finite place of odd residue characteristic with $\ord_w j(D)<0$. If inertia acts trivially on $D[2^m]$, then
+\begin{equation}\label{eq:ell}
+  2^m\le -2\ord_w j(D)\ll [F:\Q]\,(1+\htF^+(D)).
+\end{equation}
+The implied constant is absolute for a fixed height convention.
+\end{lemma}
+\begin{proof}
+After a local extension of degree at most two the curve is a Tate curve with parameter $q$, with normalized valuation $\ord(q)=-e\ord_w j(D)$, where $e\le2$ is the ramification index \cite[Chapter V]{Sil}. The class of $q^{1/2^m}$ in the multiplicative uniformization is fixed by inertia. Its inertia ratios are both roots of unity and powers of $q$, hence equal to one. The maximal unramified extension has value group $\Z$, so $2^m\mid\ord(q)$.
+
+For the upper bound pass to a number field $F'/F$ of semistable reduction. In the elliptic height formula \cite[Definition 2.3 and Remark 2.1]{Lob}, $|\Delta(\tau)|(\Im\tau)^6$ is bounded above on a standard fundamental domain, by exponential decay at the cusp and compactness elsewhere. Thus
+\[
+ \log\Nn_{F'/\Q}\Delta_{\min}\le [F':\Q](12\htF(D)+O(1)),
+\]
+where $\Nn$ denotes ideal norm. At the places above $w$, the minimal discriminant exponents are the negatives of the valuations of $j$. Their contribution is $[F':F](-\ord_w j)\log q_w$. Dividing proves the bound.
+\end{proof}
+
+\begin{proposition}\label{prop:unram}
+For all sufficiently large indices, $A_i$ has potentially good reduction at every place above every $v\notin S$. The representation $R_i$ of Proposition~\ref{prop:desc} is unramified outside $S$.
+\end{proposition}
+\begin{proof}
+Enlarge $L=L_i$ by a bounded degree to define all geometric endomorphisms, as in Proposition~\ref{prop:comm}. All estimates persist. For every $w$ over $v\notin S$, $W$ is unramified; conjugating \eqref{eq:approx} back to the integral Tate lattice shows that inertia fixes $A[2^m]$ with $m=n-o(n)$ uniformly. In particular $A$ is semistable there for large $i$ by Raynaud's criterion with level four \cite[Theorem 4.2]{SZ}.
+
+Write $C=\M_r(D)$, with $D$ central division over $\Q$ and $[D:\Q]=d^2$. Then $rd=g$. If the torus of the connected special fibre had positive rank, its rational cocharacter space over the algebraic closure of the residue field would be a nonzero unital $C$-module. Indeed endomorphisms extend by the Néron property and preserve the torus, since a homomorphism from a torus to an abelian variety is zero. A simple $C$-module has rational dimension $rd^2=gd$, whereas the toric rank is at most $g$. Hence a nonzero torus forces $d=1$.
+
+In that case $C=\M_g(\Q)$. A primitive matrix idempotent, after clearing denominators, has image an elliptic subvariety $D_0\subset A$ over $L$, and $A\sim_L D_0^g$ by the matrix units and dimension. Use the one-sided isogeny bound with target $A$ to obtain a controlled degree isogeny $D_0^g\to A$. The Faltings isogeny inequality and additivity give $g\htF(D_0)\le\htF(A)+O_g(\log\deg)$, so $\htF^+(D_0)$ is controlled. Because $D_0$ is an actual subvariety, its $2^m$-torsion is fixed by the same inertia without loss of precision. If $A$ is not potentially good at $w$, neither is $D_0$ by isogeny invariance. Then $\ord_w j(D_0)<0$. Lemma~\ref{lem:ell} gives $2^{n-o(n)}\le 2^{o(n)}$, impossible uniformly in $w$. This proves the first assertion.
+
+On an open subgroup of inertia $R_i$ is therefore trivial, since it is induced there by the Tate action on a variety with good reduction. Its inertia image is finite. By \eqref{eq:ad} that image in the comparison coordinates lies in $1+4\M_4(\OO_E)$ for all large $i$, uniformly outside $S$. This group is torsion free: a nonzero perturbation of norm at most $1/4$ has its norm halved after squaring the perturbed identity and subtracting one, and unchanged for odd powers. Thus the finite image is trivial.
+\end{proof}
+
+\section{Rationality and the finite comparison}\label{sec:finish}
+\begin{lemma}[Traces after descent]\label{lem:rational}
+For $v\notin S$ and sufficiently large $i$,
+\begin{equation}\label{eq:trace}
+ q_v\tr R_i(F_v)\in\Z,\qquad |q_v\tr R_i(F_v)|\le 4q_v.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $q=q_v$ and choose $F=F_v$ in the decomposition group of one fixed extension of $v$. On $C$ the operator $U_F=f_F j_F$ acts by a $\Q$-algebra automorphism. By Skolem--Noether this action is inner. Multiply $f_F$ on the left by an element of $C^\times$ to make the action on $C$ trivial, without changing $R(F)$. By \eqref{eq:dc} the action of conjugation on $\End(V_2A)$ is then $1\otimes R(F)$, whence
+\begin{equation}\label{eq:sn}
+  g^2\tr R(F)=\Tr(U_F)\Tr(U_F^{-1}).
+\end{equation}
+Here $f_F$ is a rational quasi-isogeny, not just a $2$-adic linear combination.
+
+After a finite local extension both $A$ and ${}^F A$ have good reduction and $f_F$ is defined. Over the algebraic closure of the residue field let $X$ be the special fibre of $A$. Good models are canonical as Néron models; the special fibre of the conjugate identifies with $X^{(q)}$. Under prime-to-residue-characteristic torsion specialization, the transport $j_F$ sends a point to its $q$th-power conjugate. This is the map on points of relative Frobenius $X\to X^{(q)}$. Hence $U_F$ is the action on the Tate module of the geometric rational quasi-endomorphism
+\[
+ u=\ov{f_F}\circ\Fr_{q,X}:X\longrightarrow X.
+\]
+One can make the identification over a common finite normal local extension and then pass to the algebraic residue field. Clearing denominators, the characteristic polynomial theorem for endomorphisms of abelian varieties gives rational traces for $u$ and $u^{-1}$ \cite[I, Proposition 10.20]{Mil}. This proves rationality in \eqref{eq:sn}.
+
+Take a finite normal local extension containing the chosen completion of $L$ and giving good reduction. Let $a$ be the order of the image of $F$ in its Galois group. Then $F^a$ belongs to the local subgroup of good reduction and acts there as a power of arithmetic Frobenius, with residue action $x\mapsto x^{q^a}$. Thus $R(F)^a$ is a restriction of conjugation by this power on $V_2 A$. Each eigenvalue $z$ of $R(F)$ satisfies $z^a=\alpha/\beta$ for two integral $q^a$-Weil numbers. Since $q^a/\beta$ is again integral by the Weil polynomial duality, $(qz)^a$ is integral, hence $qz$ is integral. Every complex absolute value of $z$ is one. Summing and using rationality proves \eqref{eq:trace}.
+\end{proof}
+
+\begin{lemma}[A fixed finite test]\label{lem:test}
+There is a finite set $\T$ of primes outside $S$, depending only on $K,S$ and $b$, that detects equality of the traces of any two continuous $b$-dimensional $\Q_2$-representations unramified outside $S$.
+\end{lemma}
+\begin{proof}
+Choose stable lattices and let $\Lambda$ be the $\Z_2$-span of the paired image in $\M_b(\Z_2)\oplus\M_b(\Z_2)$. This is a finite free unital algebra of rank at most $2b^2$. Its topology is the induced one. Reduction into $(\Lambda/2\Lambda)^\times$ gives a finite quotient of order at most $2^{2b^2}$ unramified outside $S$. It is important to reduce the image algebra itself, not just its entries in the ambient matrix rings.
+
+There are only finitely many such Galois extensions by Hermite--Minkowski and the bounded-degree local different bound \cite[Chapter III]{Ser}. In their compositum choose one prime outside $S$ in every conjugacy class by qualitative Chebotarev. The paired matrices of these Frobenius elements and their conjugates span $\Lambda/2\Lambda$, hence span $\Lambda$ by Nakayama's lemma. The difference of the two traces is linear and invariant on conjugacy classes. Its vanishing on the test set proves its vanishing everywhere.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, forward direction]
+The traces of $W$ are in $\Q_2$ on all of $G_K$, by \eqref{eq:good}, density and closedness. Choose four group matrices forming an $E$-basis of $\M_2(E)$. Their trace Gram matrix is invertible and rational over $\Q_2$. Pairing any group matrix with this basis shows that its coordinates are in $\Q_2$. The resulting four-dimensional $\Q_2$-span $D_W$ is a central simple algebra, since it becomes $\M_2(E)$ after extension. Conjugation by $W$ on $D_W$ gives a $\Q_2$-form $R_W$ of $\Ad W$, unramified outside $S$, with
+\[
+  \tr R_W(s)=\tr W(s)\tr W(s^{-1})=\chi(s)^{-1}(\tr W(s))^2.
+\]
+In particular $q_v\tr R_W(F_v)=a_v^2$. By \eqref{eq:ad}, $\tr R_i$ tends uniformly to $\tr R_W$ in the $2$-adic topology. At a fixed $v\notin S$, Lemma~\ref{lem:rational} puts both traces in a fixed finite set, so they agree eventually. Apply this simultaneously at the finitely many primes of Lemma~\ref{lem:test} with $b=4$. Proposition~\ref{prop:unram} ensures that the same $S$ works. We obtain $\tr R_i=\tr R_W$ on $G_K$ for all sufficiently large $i$.
+
+Over the enlarged $L$ defining all endomorphisms, $G_L$ acts trivially on $C$. Equation~\eqref{eq:dc} and the polarization identity $(V_2A)^\vee\simeq V_2A(-1)$ give for $s\in G_L$
+\[
+  \chi(s)^{-1}(\tr T_i(s))^2=g^2\tr R_i(s)
+  =g^2\chi(s)^{-1}(\tr W(s))^2.
+\]
+The sum $\tr T_i+g\tr W$ is $4g\ne0$ at the identity. It stays nonzero on an open subgroup. There the traces agree with the positive sign. Faltings semisimplicity and Brauer--Nesbitt give \eqref{eq:actual}; equivalence after extension of scalars descends to $E$ by the nonvanishing of the determinant on the linear space of intertwiners over an infinite field. This proves $\occ(W)$.
+\end{proof}
+
+\begin{proof}[Occurrence over $K$ and the converse]
+If $\occ(W)$ holds, finite-index Frobenius reciprocity and Weil restriction give an injection into $V_E(\Res_{L/K}A)$. Project nontrivially to a $K$-simple factor $B$. For completeness, set $D=\End^0_K B$, $Z=Z(D)$, $[D:Z]=d^2$. Faltings's commutant theorem and semisimplicity \cite{Fal} give pairwise distinct absolutely irreducible constituents $U_\tau$, one per embedding $\tau:Z\to\ov\Q_2$, each repeated $d$ times. For good $v\nmid2$ the functional
+\[
+  z\longmapsto d^{-1}\Tr(z F_v\mid V_2B)
+\]
+is rational by reduction of endomorphisms and the characteristic polynomial theorem. Write it as $\Tr_{Z/\Q}(zc_v)$ by the trace pairing. Comparing coefficients of embeddings gives $\tr U_\tau(F_v)=\tau(c_v)$. One constituent is $W$ after scalar extension, so $c_v=a_v\in\Q$ off a finite set. Density would identify any two constituents. Thus $Z=\Q$, $V_E B\simeq W^{\oplus d}$, and $\dim B=d$. The division algebra $D$ acts on rational Betti homology of dimension $2d$, giving $d^2\mid 2d$. At a real embedding, complex conjugation commutes with $D$ and interchanges the two Hodge types, so its two rational eigenspaces have dimension $d$, giving $d^2\mid d$. Finally take the same $B$ and the same comparison isomorphism for every $n$, with zero error, to obtain $\app(W)$.
+\end{proof}
+
+\section{From approximate matrix actions to the criterion}\label{sec:matches}
+We now move one step earlier in the construction. Our matching condition is a weakened asymptotic consequence of the internal \up{Abelian/Defs}{35}{57}{\code{WeightOne.Matches} and \code{Glued}} of \cite{gln} for the geometric family described in Section~\ref{sec:map}. It is \emph{not} the final automorphic \code{MatchesSystem}. A near action of an algebra of matrices is not a near isomorphism of Galois representations. We recover the missing scalar and control the denominators of a basis.
+
+\begin{definition}[Matrix matching, $\mat(W)$]\label{def:matching}
+Let $D_W$ be the four-dimensional $\Q_2$-algebra constructed in Section~\ref{sec:finish}. For fixed $g$ suppose that on a sequence as above, with $[L_i:\Q]$ and $\htF^+(A_i)$ controlled but \emph{no} comparison matrix assumed, there are $\Q_2$-linear maps
+\[
+  \phi_i:D_W\longrightarrow\End_{\Q_2}(V_2A_i)
+\]
+of controlled norm. Omit the index. For all bounded $a,b$ and all $s\in G_L$ assume
+\begin{align}
+ \phi(1)&\simeq_*1, &\phi(ab)&\simeq_*\phi(a)\phi(b),\label{eq:almostalg}\\
+ T(s)\phi(a)&\simeq_*\phi(W(s)aW(s)^{-1})T(s).\label{eq:almostconj}
+\end{align}
+The last equation is a separate condition for every $a$. Finally require the reverse commutant condition: for each controlled sequence $u$ of endomorphisms, if $[u,\phi(a)]\simeq_*0$ for each element of a fixed basis of $D_W$, then
+\begin{equation}\label{eq:reverse}
+  [u,T(s)]\simeq_*0\qquad\text{uniformly in }s\in G_L.
+\end{equation}
+In this definition controlled and small refer to some sequence of positive integers $n_i\to\infty$ as in Section~\ref{sec:graph}. The quantities need not be bounded independently of $i$.
+\end{definition}
+
+\begin{lemma}[Straightening matrix units]\label{lem:straight}
+Under \eqref{eq:almostalg} there is a change of coordinates with controlled norm and inverse over $E$ in which the extended $\phi$ differs from $D_g$ by a small error on the matrix units.
+\end{lemma}
+\begin{proof}
+Extend scalars using $D_W\otimes E\simeq\M_2(E)$. All the relations extend by linearity in fixed bases, with a constant loss. Put $f_{ab}=\phi(e_{ab})$. Then
+\[
+ f_{ab}f_{cd}\simeq_*\delta_{bc} f_{ad},\qquad f_{11}+f_{22}\simeq_*1.
+\]
+There is an exact idempotent $p\simeq_* f_{11}$. In fact iterate $x\mapsto 3x^2-2x^3$ starting at $f_{11}$. For $d=x^2-x$, the increment is $-(2x-1)d$ and the next defect is $d^2(4d-3)$. For large indices the defect squares in norm or better, the increments are at most $\max(1,\norm{f_{11}})\norm d$ and the norm of the iterates stays bounded by $\max(1,\norm{f_{11}})$. Completeness gives the claim.
+
+Set $P=\im p$ with the induced lattice $P\cap\OO_E^{2g}$. A basis of this saturated lattice extends to a basis of the ambient lattice, giving isometric coordinates on $P$. The maps
+\[
+ J:P\oplus P\longrightarrow E^{2g},\ (x,y)\mapsto x+f_{21}y,
+ \qquad Q:z\mapsto(pz,p f_{12}z)
+\]
+have controlled norms. The four matrix-unit relations give $QJ\simeq_*1$ and $JQ\simeq_*1$; for example $JQ\simeq_* f_{11}+f_{21}f_{11}f_{12}\simeq_*1$. Hence both maps are invertible, $\dim P=g$, and $J^{-1}\simeq_*Q$ by a geometric series. In this basis $J^{-1}f_{ab}J$ is close to $e_{ab}\otimes1_P$ by the same multiplication relations. Reorder to two-by-two blocks.
+\end{proof}
+
+\begin{proposition}[Removing the scalar]\label{prop:matrix}
+The condition $\mat(W)$ implies $\app(W)$, after a bounded-degree extension of each field if needed. Consequently it implies $\occ(W)$.
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{lem:straight} and write $T'(s)$ for $T(s)$ in the new basis. The reverse commutant condition continues to hold over $E$: expand a controlled matrix in a fixed $\Q_2$-basis of $E$, use equivalence of norms, and apply \eqref{eq:reverse} coefficientwise before changing basis. The matrices $U_{jk}$ of Proposition~\ref{prop:comm} commute with all $D_g(a)$ and almost commute with the transformed $\phi$. Hence $[T'(s),U_{jk}]\simeq_*0$. Reading blocks as in \eqref{eq:closealg} yields $T'(s)\simeq_*D_g(B_s)$ for a controlled two-by-two matrix $B_s$. Equation~\eqref{eq:almostconj} says $W(s)^{-1}B_s$ almost commutes with all four two-by-two matrix units. Its off-diagonal entries and the difference of its diagonal entries are small, so
+\begin{equation}\label{eq:scalar}
+  T'(s)\simeq_*\lambda_s D_g(W(s))
+\end{equation}
+for controlled scalars $\lambda_s$. We have not assumed they form a character.
+
+For an invertible matrix, trace times inverse trace is invariant under scalar multiplication. More precisely, applying \eqref{eq:scalar} to $s$ and $s^{-1}$ gives $\lambda_s\lambda_{s^{-1}}\simeq_*1$. By polarization and $\det W=\chi$, both inverse traces are the corresponding original traces divided by $\chi(s)$. Therefore
+\begin{equation}\label{eq:sq}
+   (\tr T(s))^2-g^2(\tr W(s))^2\simeq_*0.
+\end{equation}
+Choose a fixed $a>\ord_2(4g)+1$. On the common kernels of the integral $T$ and $W$ modulo $2^a$ the trace sum is congruent to $4g$ modulo $2^a$, and $g\tr W$ is congruent to $2g$. Both have norms bounded below independently of $i$. These kernels have bounded index, since $g,E,a$ are fixed. Dividing \eqref{eq:sq} by the sum gives $\tr T\simeq_*g\tr W$ there. Taking the trace in \eqref{eq:scalar} now gives $\lambda_s\simeq_*1$ uniformly on the same subgroup. The comparison is \eqref{eq:approx}, replacing $n_i$ by $n_i-o(n_i)$ rounded down. This leaves \eqref{eq:cost} unchanged in force. Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{remark}[Why the reverse condition matters]
+The exact identity $T(s)=W(s)\otimes U(s)$ for a representation $U$ on a multiplicity space already gives exact forward conjugation on $a\otimes1$. It does not force $U$ to act by scalars. Equation~\eqref{eq:reverse} controls precisely the other matrix factor. Dropping it would invalidate \eqref{eq:scalar}.
+\end{remark}
+
+\subsection{A shorter route if one keeps the upstream prime estimate}
+Assume additionally that $S_i'$ contains $2$, the rational primes ramifying in $L$, those under $S$ and those below every bad reduction place of $A_i/L$, with $1+\sum_{p\in S_i'}\log p$ controlled. This is an extra bound, not inferred here from the height. Suppose one uses the upstream \up{Galois/SmallPrimesSpan}{41}{66}{small-prime spanning lemma}, not just qualitative Chebotarev. It suffices here that the image algebra of the direct sum below be spanned over $\Q_2$ by Frobenius elements of degree-one primes over rational primes outside $S_i'$ of size
+\[
+  p\le 2\left(C[L:\Q]\left(1+\sum_{p'\in S_i'}\log p'\right)\right)^{24}.
+\]
+Apply this to $T^{\otimes2}\oplus W^{\otimes2}$, using the underlying $\Q_2$-space for the second summand and dividing its trace by $[E:\Q_2]$ since $\tr W$ is $\Q_2$-valued. The left side of \eqref{eq:sq} is a linear functional on this algebra. At the indicated Frobenius elements it is an integer of absolute value at most $8g^2p$, by Weil's bounds. A nonzero such integer has $2$-adic absolute value at least $(8g^2p)^{-1}$, contradicting smallness for large $i$. Hence it vanishes on the whole group. The open-subgroup argument at the end of Section~\ref{sec:finish} applies immediately.
+
+This short proof explains the role of the \up{Galois/Defs}{24}{29}{quantitative window hypothesis} in the original method. Replacing it by an arbitrary least-prime estimate polynomial in the absolute discriminant would not work at the stated precision. The longer proof of Theorem~\ref{thm:main} avoids any such uniform prime estimate \emph{in the passage from approximation to realization}; it makes no claim that earlier constructions in \cite{gln} avoid the same input.
+
+\section{The finite-level gluing argument}\label{sec:glue}
+The following is a translation of a portion of \cite{gln} into finite-level terms. The hypotheses are stated separately so that none of the quantitative geometric assertions is hidden inside an appeal to compactness. The purpose of gluing is to find a point of \emph{small degree together with its tensors}, not just a point of small height.
+
+\subsection{Residue tensors and the two commutation conditions}
+Let $O\subset D_W$ be a fixed $\Z_2$-order containing $W(G_K)$, for instance the $\Z_2$-span of this compact group. It is a full lattice by the description of $D_W$. Let $t$ be a cyclic integral trace on $O$ with nondegenerate pairing over $\Q_2$ (a nonzero integral multiple of reduced trace will do). A matrix $c=(c_{ij})\in\M_{2g}(O)$ defines
+\[
+  P(a)=(t(ac_{ij}))_{ij},\qquad a\in O.
+\]
+The following two conditions are selected from the source predicate \up{Abelian/Order/Defs}{107}{114}{\code{Traced.Acts}}; it also contains a trace-detection condition not needed below. At level $2^n$ and cost $B\ge1$ one asks for integers $1\le m,m'\le B$ and auxiliary integral matrices $e_j$ such that
+\begin{align}
+ P(1)&\equiv mI, &P(a)P(b)&\equiv mP(ab)\pmod {2^n},\label{eq:acts}\\
+ \sum_k a_k b_k&=m'1, &\sum_k P(a_k)uP(b_k)&\in\sum_j\Z_2 e_j+2^n\M_{2g}(\Z_2).
+ \label{eq:avg}
+\end{align}
+Here $a,b\in O$ and $u$ is any integral matrix. The same finite lists $a_k,b_k\in O$ work for all $u$. The second identity on the first line uses the same $m$ as the first one. The equality on the second line is exact.
+
+Suppose that after simultaneous integral change of basis the tensors have a stabilizer $G_L$ acting by the actual Tate matrices $T(s)$ of $A/L$. Explicitly the residue identities needed are
+\begin{equation}\label{eq:stabilizer}
+ \begin{split}
+ T(s)P(a)&\equiv P(W(s)aW(s)^{-1})T(s)\pmod {2^n},\\
+ T(s)e_j&\equiv e_jT(s)\pmod {2^n}.
+ \end{split}
+\end{equation}
+To see their origin, the distinguished tensor is a matrix with entries in $O/2^nO$, and its companions are $e_j\otimes1$. The action on matrix indices is conjugation by $T(s)$ and that on coefficients is conjugation by $W(s)$. If the distinguished tensor is fixed, contract its coefficients against $y\mapsto t(ay)$, use cyclicity, and replace $a$ by $W(s)aW(s)^{-1}$. This gives the first line. Contract the companions against a linear form taking $1$ to $1$: the unit is primitive in $O$, since $1\in2O$ would imply $O=2O$. Compare the source \up{Gluing/Defs}{77}{91}{stabilizer equations} and their \up{Abelian/Order/GluedVariety}{91}{134}{contraction}.
+
+\begin{proposition}[Finite levels suffice]\label{prop:levels}
+Suppose that for $n\to\infty$ the identities \eqref{eq:acts}--\eqref{eq:stabilizer} hold in fixed dimension with $B$, $[L:\Q]$ and $\htF^+(A)$ all $2^{o(n)}$. Then $\mat(W)$ holds.
+\end{proposition}
+\begin{proof}
+Set $\phi=P/m$ on $O$ and extend linearly. The operator norm is bounded by a fixed constant times $B$, since $|m^{-1}|_2\le m\le B$. Dividing the first congruences by $m$ and $m^2$, respectively, gives \eqref{eq:almostalg}. Similarly \eqref{eq:stabilizer} gives \eqref{eq:almostconj}. The passage from $O$ to any fixed bounded ball costs a constant by equivalence of lattice norms.
+
+Let $u$ be controlled and almost commute with $\phi$ on a basis. Clear denominators with a controlled power of two and assume $u$ integral. It almost commutes with every $P(b)$ for $b\in O$, uniformly. Hence by \eqref{eq:acts} and \eqref{eq:avg},
+\[
+  \sum_k P(a_k)uP(b_k)\simeq_* m\,P\Big(\sum_k a_kb_k\Big)u
+                  \simeq_* m^2m'u.
+\]
+The left side commutes with $T(s)$ modulo $2^n$ by \eqref{eq:avg} and \eqref{eq:stabilizer}. Divide by $m^2m'$ and undo the scaling of $u$; the total loss is controlled. This proves \eqref{eq:reverse}. In particular the averaging identity has a purpose not served by preservation of multiplication alone.
+\end{proof}
+
+\subsection{The orbit count that controls the field degree}
+Here is the combinatorial part of the construction in \up{Gluing/Orbit}{52}{119}{\code{Orbit}}, \up{Gluing/GluedPointExistence}{39}{94}{\code{exists\_pair}} and \up{Gluing/GluingTheorem}{35}{76}{\code{theorem\_of}}. We isolate it from the estimates that make the count useful.
+
+Work at one scale $U$. A \emph{label} is a point $x$ of a fixed affine base $X$ with a fixed-length tuple of residue tensors at level $2^n$. The group $G=G_K$ acts on labels by transport on the Tate lattice and conjugation on $O$. Stabilizers are open: a point has finite degree and the matrices at finite level vary continuously in Galois elements. Let $h(x)\ge1$ be the base height. Use probability Haar measure on $G$. In the source it is convenient to start with Haar measure on $G_\Q$; restricting to the fixed open subgroup changes constants by at most its fixed index.
+
+\begin{lemma}[Two successive counts]\label{lem:count}
+Suppose there is a finite nonempty set $Q$ of primes. For each $p\in Q$ there is a label $b_p$, obtained from a local tensor by integral transport, with orbit in a finite set $\B$. There are measurable weights $0\le w_p(\sigma)\le1$ with $\int_G w_p\ge 2c>0$ and
+\[
+   \sum_{b\in\B}h(x_b)\le c\#Q.
+\]
+Call $b$ heavy when $\sum_{p\in Q}\int_{\sigma b_p=b}w_p(\sigma)\,d\sigma\ge h(x_b)$. Suppose there is also a finite set $\B_0$ of labels over a Galois-stable point set $Z_0$, with $\#\B_0\le\Gamma$, such that for every $p$ and every place over a fixed auxiliary prime one can transport $b_p$ to some label in $\B_0$ by a measurable, Galois-equivariant relation. Use the invariant probability distribution of the places over this prime.
+
+Call a label over $Z_0$ linked if it is related to a heavy label on a set of places of measure at least $\Gamma^{-1}$. If over each point of $Z_0$ each of the $k$ tensor coordinates of linked labels has at most $M$ possible values, there is an integrally transported label $b_0$ over $Z_0$ such that
+\begin{equation}\label{eq:orbit}
+   [G:\operatorname{Stab}_G(b_0)]\le c^{-1}\#Z_0\cdot M^k.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Summed over $p$, the weighted mass assigned to non-heavy labels is at most $c\#Q$. Some $p$ gives mass at least $c$ to heavy labels. Since $w_p\le1$, the set of $\sigma$ such that $\sigma b_p$ is heavy has Haar measure at least $c$. For this $p$ the sets of places on which $b_p$ transports to each candidate in $\B_0$ cover the place space. One $b_0$ is reached on a set of measure at least $1/\#\B_0\ge1/\Gamma$. Invariance and equivariance give the same lower bound for each pair $(\sigma b_p,\sigma b_0)$. Thus a set of $\sigma$ of measure at least $c$ sends $b_0$ to linked labels. Their number is at most $\#Z_0\cdot M^k$. Each fibre of the orbit map has measure the reciprocal of the index in \eqref{eq:orbit}. This proves the estimate.
+\end{proof}
+
+\topic{How the scales enter} Suppose the two finite point sets $Z,Z_0$ in the \up{Gluing/PointsDefs}{17}{47}{passage statement} satisfy
+\[
+ \Gamma\sum_{z\in Z}h(z)\le\#Q,\qquad \sum_{z\in Z_0}h(z)\le\nu,
+ \qquad \Gamma=\exp(\eps U),\quad \nu=\exp(o(U)),
+\]
+with $\eps>0$ fixed. The height can be taken as $1+\sum h(x_j)$ in affine coordinates. At most $2^{nr}$ choices per tensor are possible for fixed rank $r$; take all labels above both sets. Choose $0<\tau<1$ with $rk\tau<\eps$, and $n\log 2\sim\tau U$. Then $2^{nrk}/\Gamma\to0$ and $2^{nrk}\nu\le\Gamma$ eventually. These are the two bounds on $\B$ and $\B_0$ in Lemma~\ref{lem:count}. The stronger estimate $M=\exp(o(U))$ on the \emph{linked} tensors, not the crude $2^{nr}$, makes \eqref{eq:orbit} equal to $\exp(o(U))$. The fixed field of the stabilizer therefore has controlled degree and the selected point has controlled height. An integral simultaneous transport preserves \eqref{eq:acts}--\eqref{eq:avg}, and being fixed gives \eqref{eq:stabilizer}.
+
+In this application the $b_p$ are obtained by transport from fitted local data to points in $Z$. Fit is measured over the places belonging to $p$. Restrict that measure to a measurable subset of fitted transports with mover in $G$ and push it forward to the Galois mover, without renormalizing the mass. Its density relative to normalized Haar measure on $G$ gives $w_p$. This density is at most $[G_\Q:G]^{-1}$ by \up{Gluing/Orbit}{14}{24}{the mover formula}. The original height threshold for heaviness is bounded by a fixed multiple of the coordinate height, which the strict inequality $rk\tau<\eps$ absorbs. Thus each heavy label is reached from fitted data with at least the required mass. The second transport uses the deep congruences at the auxiliary prime, with the \up{Gluing/Pairs}{172}{205}{equivariance of transport}. This proves the counting step, not the existence of the fitted tensors.
+
+\topic{A useful reduction of the multiplicity bound} In a finite abelian group generated by $r$ elements, call $x_1,\ldots,x_J$ independent up to $B$ if no nonzero integer relation has all coefficients of absolute value $<B$. If a subset $T$ has more than $(2B)^J B^r$ elements, it contains such a tuple. Indeed, after choosing $j<J$ elements, a forbidden next element satisfies $b x=-\sum b_i x_i$ with $0<|b|<B$. There are at most $(2B)^{j+1}$ coefficient choices and at most $|b|^r$ solutions each by the structure theorem. This proves the claim by induction, as in \up{Gluing/IndependentElements}{30}{55}{the source}. Thus to prove $M=\exp(o(U))$ it would suffice, for fixed $J$, to rule out such tuples of eligible coordinates at every sufficiently small fixed exponential scale $B=\lfloor\exp(\delta U)\rfloor$. Excluding them is a geometric estimate, not a consequence of finite generation.
+
+\begin{lemma}[Height in a fixed family]\label{lem:height}
+For a fixed polarized abelian scheme $\A\to X$ over a finite type affine base in characteristic zero defined over a number field, there is a constant such that
+\[
+ \htF^+(\A_x)\le C\left(1+\sum_j h(x_j)\right)
+\]
+at all algebraic points, in fixed affine coordinates and with absolute logarithmic heights.
+\end{lemma}
+\begin{proof}
+We may stratify the reduced base and use finite covers of the strata. Indeed, after passing to a dense affine open of an integral component, data over a finite extension of its function field spread out over a finite cover of that open. Shrink to ensure all identities, isogenies and polarizations persist; repeat on the closed complement by Noetherian induction. Coordinates on the finite cover satisfy fixed monic equations. The elementary root height inequality bounds their heights by a constant times one plus the sum of the heights of the coefficients. The latter are regular functions on the chosen affine open, and fixed rational formulas on finitely many charts have heights $O(1+\sum h(x_j))$ wherever defined, including inverses of nonzero denominators. The constants do not depend on the degree of the point.
+
+Over a finite extension of the generic function field, quotient by a maximal isotropic subgroup of the polarization kernel to obtain a principally polarized variety. The degree is fixed on each stratum; the isogeny height inequality changes the bound by a constant. Choose a symmetric ample representative and theta data at a fixed even level after another finite extension. These algebraic choices and the theta coordinates of the zero section spread out as above. The resulting projective height $h_\Theta$ is bounded by the same affine height estimate. The comparison of theta and stable Faltings heights \cite[Corollary 1.3(1), Definition 2.6]{Paz} gives $\htF\le2h_\Theta+O(\log(\max(1,h_\Theta)+2))$. This proves the assertion.
+\end{proof}
+
+\section{Interpolation through many primes}\label{sec:interpolation}
+We give a separate proof of the point-selection statement used in Section~\ref{sec:glue}. The argument follows \cite{gln}, especially its \up{Gluing/Points/Main}{60}{126}{dimension induction}, \up{Gluing/Points/NewtonInterpolationJets}{64}{113}{first jets} and \up{Gluing/Points/Glued}{106}{174}{polynomial construction}. Only a subsequence and the height and congruence assertions are needed for our fixed-field argument. We do not require the auxiliary ramification assertions in the full \code{Passage} structure.
+
+Normalize $|p|_v=p^{-1}$ at a place over $p$. Write $x\sim_{v,l}y$ if both tuples are integral at $v$ and $\max_j|x_j-y_j|_v\le e^{-l}$. A bound $D\ge1$ is called subexponential in this section if $\log D=o(U)$.
+
+\begin{proposition}[Point selection, without tensors]\label{prop:passage}
+Let $X\subset\mathbb A^m_\Q$ be fixed and closed. At scales $U\to\infty$ let $P$ be finite sets of rational primes, $\#P\ge\exp(cU)$ and $p\le\exp(CU)$ for $p\in P$, for fixed $c,C>0$. For each $p$ let $y_p\in\Z^m$ have the same reduction as an integral algebraic point of $X$ at some place over $p$. After passage to a subsequence there are $\eps>0$, subexponential $\nu\ge2$, nonempty $Q\subset P$, a prime $\alpha$ and finite Galois-stable sets $Z,Z_0\subset X(\ov\Q)$ such that, for $\Gamma=\exp(\eps U)$,
+\[
+ \Gamma\sum_{z\in Z}h(z)\le\#Q,\qquad \sum_{z\in Z_0}h(z)\le\nu,
+\]
+\begin{align*}
+ p\in Q,\ v\mid p&\ \Longrightarrow\ \exists z\in Z:\ y_p\sim_{v,1/\nu} z,\\
+ v\mid\alpha,\ z\in Z&\ \Longrightarrow\ \exists z_0\in Z_0:\ z\sim_{v,\Gamma} z_0.
+\end{align*}
+Here $h(z)=1+\sum_j h(z_j)$. One may require $\alpha$ to avoid any prescribed nonzero integer $b=b_U$ with $\log(2+|b|)$ subexponential.
+\end{proposition}
+
+\begin{proof}
+We can decrease a positive exponent $\eps$ finitely many times. Thus a subexponential loss in the gain or the deep congruence is harmless; a similar loss in shallow depth or in the small-set bound is absorbed into $\nu$.
+
+\topic{Affine space: an induction} First take $X=\mathbb A^m$. For $m=0$ use the singleton, $Q=P$, and any prime avoiding $b$. For $m>0$ let $d\ge1$ be the least integer admitting a nonzero $f\in\Z[X_1,\ldots,X_m]$ of degree at most $d$ and coefficient $\ell^1$-norm at most $2^d$, with $f(y_p)=0\bmod p$ on $P$. Existence follows from the product of the primes. On a subsequence either $d=\exp(o(U))$ or $d\ge\exp(\eta U)$ for some fixed $\eta>0$.
+
+\topic{A small equation} In the first case $f$ cannot be constant for large $U$, since $\log\prod_{p\in P}p\ge (\log 2)\#P$. Set $T=X_1$ and $Y_j=X_j-T^{(d+1)^{j-1}}$ for $2\le j\le m$. The transformed $f$ is a polynomial $F(Y,T)$ whose leading coefficient $a$ in $T$ is a nonzero integer: the top powers contributed by distinct monomials are distinct by base $d+1$ expansion. Its degree $N$ in $T$ is between $1$ and $(d+1)^m$; its logarithmic coefficient norm is $O(d+1)$ by the binomial theorem. Omit primes dividing $a$; there are at most $O(d+1)$ of them. Apply induction to the projected tuples $Y(y_p)$, requiring $\alpha\nmid ab$.
+
+Above each selected projected point take all roots of $F$ in $T$ and undo the substitution. The fibre size is at most $N$. The root height inequality gives a bound for each lifted height by a polynomial in $d+1$ times the projected height: evaluation of coefficients costs their log norm and degree times the sum of input heights, and the inverse substitution has degree at most $(d+1)^m$. The sets are Galois stable. At each prime being used the leading coefficient is a unit. If the projected point moves a distance at most $e^{-l}$ from the projection of an integral point where $|f|_v\le e^{-l}$, evaluate the new polynomial at the old $T$. Its value still has absolute value at most $e^{-l}$. Factoring shows some root has distance at most $e^{-l/N}$; all roots are integral, and integral powers are nonexpanding. This gives both required transfers, using $l\le\log 2$ for the first one and $f=0$ for the second. All losses are subexponential. This is the \up{Gluing/Points/Hypersurface}{24}{46}{hypersurface step}.
+
+\topic{No small equation} Now $d\ge\exp(\eta U)$. Put $t=\lceil\exp(\eta U/5)\rceil$. Choose a prime $\alpha$ greater than all primes in $P$ and $|b|$ but at most $2^t$; this is possible by Bertrand's postulate and the bound on $\log(2+|b|)$. All $p\in P$ are also $\le2^t$. Set
+\[
+  J=t^{2m+3},\qquad H=2^{t^4},\qquad M=\alpha^{t^3},\qquad N=6mt^2.
+\]
+Given any already chosen set $Q'$ of fewer than $J$ primes, consider the $H^{t^{2m}}$ polynomials of individual degrees $<t^2$ with coefficients in $[0,H-1]$. The number of possible residue tuples is smaller, since
+\[
+  \log_2\prod_{p\in Q'}p\le t(J-1)< t^{2m+4}=\log_2(H^{t^{2m}}).
+\]
+The difference of two with the same evaluations modulo the respective primes gives a nonzero $u$ of degree at most $mt^2$, norm at most $t^{2m}H$, vanishing on $Q'$ modulo those primes. By minimality of $d$ it does not vanish on all $P$, since $O_m(t^4)<d$ eventually. Choose a new prime where it is nonzero. Repeating constructs an ordered $Q$ of size $J$ with such a separator at each step.
+
+Arbitrary first jets modulo $p$ at $y_p$, $p\in Q$, can be interpolated in the form $M g$. Start with $g=0$ and at each step add $u^2 w$, where $w$ is affine linear. The correction leaves the old jets unchanged. At the new point $Mu^2$ is a unit in $\F_p[X]/(X-y_p)^2$, so take $w$ representing the required difference divided by this unit, with coefficients in $[0,p-1]$. We obtain $\deg g\le 2mt^2+1$ and $\log\norm{Mg}_1=O_m(t^4)$ for nonzero $g$, by summing the $J$ individual bounds. In particular choose $g_j$ so that the equations
+\[
+     X_j^N-Mg_j(X)=0\qquad(1\le j\le m)
+\]
+have first jets $X_j-y_{p,j}$ at every selected point. Their Jacobian is the identity there. Hensel's lemma provides a solution congruent to $y_p$ modulo $p$.
+
+Take $Z$ to be all algebraic solutions. The quotient ring is generated as a $\Z$-module by the $N^m$ monomials of individual degree $<N$: substitution of $X_j^N$ strictly decreases total degree. Hence every solution is integral, there are at most $N^m$ distinct geometric points, and each local Hensel solution is algebraic. For any chosen place over $p$ it therefore comes from a member of $Z$. At a complex embedding put $R=\max(1,\max_j|z_j|)$. If $R>1$, then $R^N\le\exp(O_m(t^4))R^{2mt^2+1}$, giving $\log R=O_m(t^2)$. Thus $\sum_Z h(z)=O_m(t^{2m+2})$, smaller than $J$ by a factor of order $t$. At every $v\mid\alpha$, $|z_j|_v^N\le\alpha^{-t^3}$, so the depth at zero is at least $t\log 2/(6m)$. Take $Z_0=\{0\}$ and any fixed $0<\eps<\eta/5$. This proves the affine assertion.
+
+\topic{A fixed affine variety} Choose a reduced irreducible component over $\Q$ containing the given lifts for at least a fixed positive proportion of the primes and pass to a subsequence fixing the component. In this and the earlier deletion of primes we may decrease $c$ slightly. By Noether normalization there is a finite surjective projection $\pi:X\to\mathbb A^e$ on this component given by integral polynomials after rescaling. Let $D\ge1$ be an integer bounding both the geometric fibre sizes and the degree of the function field extension. For each integral linear form $l$ with coefficients in $\{0,\ldots,D\}$ the minimal polynomial of $l$ over $\Q(\mathbb A^e)$ is monic of degree at most $D$ with coefficients in $\Q[\mathbb A^e]$, by integral closedness. Every root after specialization lifts to a point of the fibre: by monic division the intermediate algebra generated by $l$ has precisely that relation, and the remaining extension is integral, so use lying over. Clear the finitely many coefficient denominators by excluding a fixed set of primes, including primes $\le D$, also from the auxiliary choice. The coordinate forms in the list give integrality above integral base points at the remaining primes and a linear height bound for lifting, by the root height inequality.
+
+Apply the affine assertion to $\pi(y_p)$ and pull both point sets back by taking full fibres. To verify closeness let $x$ be the old integral tuple, either $y_p$ or a lifted point, and $z$ the new projected point within $e^{-l_0}$ of $\pi(x)$. In the first case a cleared relation at $y_p$ is a rational integer reducing to zero at the given place. It is divisible by $p$, so its norm is at most $p^{-1}$ at \emph{every} place above $p$. In the second case the relation vanishes exactly. For the first case take $l_0\le\log 2$.
+
+For each linear form above, factoring its polynomial specialized at $z$ gives a point $x'$ of the fibre with $|l(x'-x)|_v\le e^{-l_0/D}$. There is a \emph{single} form preserving the maximum norm of all nonzero differences $x'-x$ in this fibre. Indeed normalize each difference by one of its largest coordinates and reduce modulo the maximal ideal. The bad coefficients lie in at most $D$ proper hyperplanes over the residue field; each excludes at most $(D+1)^{m-1}$ grid points, since the grid residues are distinct. Choose a remaining form. Its corresponding $x'$ is close in every coordinate. This gives both congruences with at most a fixed loss in depth. The fixed fibre and height bounds finish the proof. See also the \up{Gluing/Points/Variety}{47}{102}{normalization argument} and \up{Gluing/Points/Variety}{102}{127}{choice of linear form} in the source.
+\end{proof}
+
+\begin{remark}
+The proof has been stated for an ordinary subsequence. For the ultrafilter formulation the dichotomy on $d$ is taken along the given ultrafilter, and one chooses the component on a member of it. All estimates then hold on that same filter. The proposition supplies points and congruences. The family supplies transport, and the small bound on eligible tensor coordinates in Lemma~\ref{lem:count} is still required.
+\end{remark}
+
+\section{What is imported from the formal construction}\label{sec:map}
+We spell out the input at two levels. The first is a precise mathematical hypothesis sufficient for the application. The second explains where it comes from in the proposed proof, including which intermediate estimates Lemma~\ref{lem:count} did not prove. All source links below are pinned to the revision in \cite{gln}.
+
+\begin{hypothesis}[Geometric matching for $W$]\label{hyp:G}
+After a fixed finite extension of $K$ there is a fixed polarized abelian scheme $\A\to X$ of relative dimension $g>0$ over an affine base of finite type. For every integer $k\ge1$ there exist a real $B\ge k+2$, a number field $L$ containing that extension, a point $x\in X(L)$ and a $\Q_2$-linear map $\phi:D_W\to\End_{\Q_2}V_2\A_x$ such that $[L:\Q],h(x),\norm\phi\le B$ and, for $\delta=B^{-k}$,
+\begin{equation}\label{eq:G}
+ \begin{split}
+ \norm{\phi(1)-1}&\le\delta,\\
+ \norm{\phi(ab)-\phi(a)\phi(b)}&\le\delta\norm a\norm b,\\
+ \norm{T(s)\phi(a)-\phi(W(s)aW(s)^{-1})T(s)}&\le \delta\norm a,\\
+ \norm{[T(s),u]}&\le B\max\left\{\delta\norm u,
+   \sup_{a\ne0}\frac{\norm{[u,\phi(a)]}}{\norm a}\right\}.
+ \end{split}
+\end{equation}
+The estimates are in integral Tate coordinates, for all $a,b\in D_W$, $s\in G_L$ and all endomorphisms $u$ of the underlying rational vector space. A fixed comparison of equivalent norms only changes constants.
+\end{hypothesis}
+
+\begin{corollary}\label{cor:external}
+Hypothesis~\ref{hyp:G} implies $\occ(W)$ and the conclusion over $K$ of Theorem~\ref{thm:main}.
+\end{corollary}
+\begin{proof}
+Take $n=\lfloor k\log_2 B\rfloor$. Then $n\to\infty$, $\log B=o(n)$ and $\delta\le2^{-n}$. Lemma~\ref{lem:height} controls the height of the fibre. In the last line of \eqref{eq:G} the supremum is bounded by a fixed multiple of the maximum on a fixed basis. Hence Definition~\ref{def:matching} holds and Proposition~\ref{prop:matrix} applies. There is no requirement that $B$ stay fixed while $k$ grows. A fixed preliminary field extension is harmless, since the approximating fields are still extensions of the original $K$ and its representation is being restricted.
+\end{proof}
+
+\subsection{Which representation enters the source?}
+The \up{Abelian/Defs}{8}{33}{internal definition} uses a representation over $\Q_2$, not merely one over $\ov\Q_2$. Take the underlying $\Q_2$-space of $W$ by restriction of coefficients. Its good characteristic polynomial is $(X^2-a_vX+q_v)^{[E:\Q_2]}$, and its image algebra is exactly $D_W$ acting through the underlying space. The ordinary trace on the restricted representation is $[E:\Q_2]$ times the two-dimensional trace. Thus a possible local Schur index is not discarded. Choose a finite extension over which the algebraic monodromy group is connected, taking the inverse image of the identity component. Every further open subgroup is Zariski dense in that connected group because finitely many translates of its closure cover the group. Hence a polynomial vanishing on any nonempty open subset of the group of Galois elements vanishes on the full image. This is precisely the connectedness condition of the source. The image algebra stays $D_W$ by absolute irreducibility on open subgroups and the trace argument in Section~\ref{sec:finish}.
+
+Choose the source cutoff $p_0$ above the residue characteristics of the excluded primes and those ramifying in the Galois closure of this one fixed extension over $\Q$. The source \source{Shtukas/AbelianVarieties/Statement/TateModule}{11}{16}{Frobenius predicate} says that an element acts on the residue field by $x\mapsto x^{p^f}$. It preserves the valuation: it sends integral elements to integral elements and units to units, and the value of any algebraic element is recovered up to normalization by comparing powers with powers of $p$. On the extension field the residue degree divides $f$, so on the unramified representation this element acts by a power of ordinary arithmetic Frobenius. Powers of an integral quadratic Weil pair have integral polynomial, by the recurrence for the sum of powers, and the required root modulus. The case $f=0$ is inertia. These checks supply the input \code{WeightOne} without already having an abelian variety.
+
+\subsection{The nonclassical construction that remains}
+The following is a source guide, not a proof of the assertions listed as external. It records a path to matching \emph{before} invoking the general occurrence or untwisting conclusion.
+
+\topic{The family} The formal \source{Shtukas/AbelianVarieties/Statement/Moduli}{130}{144}{abstract moduli interface} includes an existential Tate module. By itself it does not bound the Faltings height of an arbitrary witness or the index of an arbitrary lattice. For the longer route one must use the \emph{particular} family. The \cl{Assembly/MainTheorems/FirstOfSecondHypotheses}{43}{51}{assembly} uses the fixed framed family of \cl{Families/VersalFamily/Defs}{156}{185}{a versal witness}, with the underlying abelian scheme fixed in each dimension. In \cl{Families/Properties/Moduli}{79}{94}{passing to the final interface} the cutoff is raised; neither coordinates nor the Galois action change. The \cl{Families/VersalFamily/AlgebraicFibre}{68}{80}{fibre proof} uses the geometric fibre itself and its torsion coordinates. In particular, the lattice identification is obtained from the quotient of $\Q_2^{2g}$ by $\Z_2^{2g}$: restricting to $2^{-j}\Z_2^{2g}/\Z_2^{2g}$ and passing to the inverse limit under multiplication by 2 identifies the standard lattice with $T_2\A_x$. This is the interpretation required to use Lemma~\ref{lem:height} and \eqref{eq:G} together. It is not a consequence of the word ``moduli''.
+
+\topic{Reference primes and positivity} The \up{Abelian/ReferenceVariety/Defs}{46}{85}{reference data} ask for a large set of rational primes, separated ordinary Weil polynomials, a lifting construction, controlled reference points and a spanning condition at an auxiliary prime. The \up{Abelian/ReferenceVariety/Main}{9}{12}{existence proof} uses the quantitative Chebotarev interface already here, in addition to ordinarity, separation and approximation results. In \cl{Motives/Untwisting/Main}{9}{33}{the proof of occurrence} these data are coupled to a simultaneous positivity assertion on a countable list of objects. The resulting fixed lattice and its coaction are used by \up{Abelian/Order/Main}{11}{18}{\code{Order.glued}}. Unrelated choices of a positive model separately at each prime would not give the simultaneous input there. These are external steps.
+
+\topic{Construction of tensors} The integral \up{Abelian/ReferenceVariety/RepresentationOrder}{114}{130}{order and its trace} are the counterparts of $O,t$. A \up{Abelian/Order/Defs}{153}{168}{coaction} contains a Deligne module, a tensor, auxiliary short operators and their finite-level action laws. The \up{Abelian/Order/CanonicalLifts/Main}{114}{121}{canonical-lift construction} and its \up{Abelian/Order/CanonicalLifts/Main}{172}{206}{last steps} turn these into a family of \up{Abelian/Order/CoactionForGluing}{10}{15}{local seeds}. The local fit and the short-operator estimates behind that construction are external. An ordinary Weil polynomial at a single prime would not imply them.
+
+\topic{Passing through primes and bounding compatible tensors} Proposition~\ref{prop:passage} supplies the point-selection part of the \up{Gluing/PointsDefs}{43}{47}{passage statement} needed for our long route. The external inputs still include \up{Gluing/CompatiblePairs}{144}{157}{positive fitting mass} and the \up{Gluing/CompatiblePairs}{118}{139}{bound on compatible tensors}. In the last proof, growth of the number of eligible coordinates beyond $\exp(o(U))$ gives more independent short combinations than the rank bound of the cited theta result permits. The transfer from linkage to this bound uses the auxiliary height and theta theory; the elementary orbit count alone proves no such estimate. Given these inputs, Lemma~\ref{lem:count} explains why taking the \up{Gluing/GluedPointExistence}{114}{137}{stabilizer of a point with its tensors} rather than that of the point alone is affordable.
+
+\topic{Precision and extraction} The source \up{Fibre/Index}{22}{34}{scale conventions} use an ultrafilter with $U\to\infty$: a negligible positive bound is at most $\exp(bU)$ eventually for each $b>0$. The \up{Gluing/Defs}{93}{101}{gluing conclusion} gives $n\log 2/U\to\tau>0$ and a negligible cost $\nu\ge1$. For an ordinary sequence choose, for each $j$, one index where the finite-level assertions hold, $U\ge j$, $n\log 2\ge\tau U/2$ and $\log\nu\le U/j$. Finite intersection in the ultrafilter suffices. Thus $\log\nu=o(n)$. Alternatively the source \up{Abelian/Order/ActionModulo}{99}{111}{integral-to-rational estimate} and \up{Abelian/Order/GluedVariety}{136}{163}{the final choice of scale} take $B=\max(k+2,\nu,C\nu^3)$ and $2^n\ge B^{k+1}$, giving exactly the accuracy in Hypothesis~\ref{hyp:G}. The source has additional faithfulness and ramification bounds. In rank two, the first is not used in Lemma~\ref{lem:straight}; the second is not needed by the fixed-field proof.
+
+\subsection{Where to stop the external argument}
+One can isolate a specific intermediate implication rather than ask for the final realization theorem. It is useful to describe the substitution, since the input for a chosen model must not be confused with the existence of an unrelated abstract model.
+
+\begin{proposition}[Conditional extraction from the source]\label{prop:source}
+For the restricted representation above, assume the upstream inputs of \cl{Motives/Untwisting/Main}{9}{23}{\code{occurs\_of\_data}} used to construct its gluing term: the indicated background structures, reference data with the auxiliary-prime bound, pairing, curves and the simultaneous \code{Works} and positivity assertion. Use the actual framed family and its lattice identification described above. Retain the upstream implications to fixed lattices, coactions and \code{Order.glued}. Then $\occ(W)$ follows without taking the source's untwisting or final occurrence assertion as an input.
+\end{proposition}
+\begin{proof}
+The reference primes are a nonempty subset of the rational primes by the lower counting bound on the data. Enumerate them surjectively by the natural numbers. Pass the list of \up{Abelian/FixedLattice/Main}{20}{39}{motives attached to the reference points} to the simultaneous assertion. It gives one auxiliary system for which every member of this list is positive. The curves give the required germs. For each scaled sequence of primes, use \up{Abelian/FixedLattice/Main}{42}{55}{positivity at its primes}, the trace assertion and the pairing to obtain the fixed lattice, and take the coaction from the same system as in \cl{Motives/Untwisting/Main}{18}{23}{the source substitution}. These are exactly the two outputs in the final argument of \up{Abelian/Order/Main}{11}{18}{\code{Order.glued}}. Stop at its conclusion $V.\code{Glued}\ M$, before applying any occurrence predicate. Unfolding \up{Abelian/Defs}{35}{57}{the quantifiers} yields one $g$ for all accuracies, the field and point bounds, and \eqref{eq:G}: in the conjugation clause take $b=W(s)aW(s)^{-1}$, and in the commutant clause take the maximum displayed in \eqref{eq:G} as the error allowance. If norms differ by fixed factors, start with exponent $2k$ and enlarge $B$ by a fixed factor, for $k$ sufficiently large. The finitely many smaller exponents follow by weakening the estimate. This gives Hypothesis~\ref{hyp:G}, so apply Corollary~\ref{cor:external}.
+\end{proof}
+
+\topic{Verification boundary} The upstream \cl{Assembly/MainTheorems/Main}{7}{11}{assembled theorem} is considerably more general than the two-dimensional input considered here. The route above stops at geometric matching and replaces the later \up{Abelian/Twist/ExactTwist}{123}{177}{character and small-prime argument} by Sections~\ref{sec:graph}--\ref{sec:matches}. The source comparisons are mathematical readings of definitions and proof steps, not a certified equivalence of formalizations. Neither a full kernel replay nor a Lean formalization of the present argument is claimed. A reader who does not accept the upstream work can use Theorem~\ref{thm:main}, Proposition~\ref{prop:matrix} and the finite-level criterion without accepting existence of the required data.
+
+\section{Application to Hilbert modular forms}\label{sec:hilbert}
+\begin{corollary}\label{cor:hilbert}
+Let $K$ be totally real and $\pi$ a cuspidal Hilbert newform of parallel weight two, trivial central character, exact conductor $\mathfrak n$ and rational Hecke eigenvalues. Suppose $\pi$ has no nontrivial quadratic self-twist. For its covariant $2$-adic representation $W_{\pi,2}$, the assertion that there is an elliptic curve $B/K$ with
+\[
+ \mathfrak f_B=\mathfrak n,\qquad L_v(B,s)=L(s-1/2,\pi_v)\quad(v\text{ finite})
+\]
+is equivalent to $\app(W_{\pi,2})$. In particular Hypothesis~\ref{hyp:G} for this representation suffices. Neither an assumption on the parity of $[K:\Q]$ nor a finite discrete-series place is needed for this implication.
+\end{corollary}
+\begin{proof}
+Use the classical Hilbert modular Galois representations and local compatibility as in \cite[Theorem 1.1 and Remark 1.2]{New}. The cyclotomic determinant follows from the normalization at good places and density. The eigenvalues $a_v$ are integers there, since the unnormalized Hecke correspondences act on the integral cohomology lattice modulo torsion and $a_v$ is rational; the bound in \eqref{eq:good} follows from \cite[Theorem 1]{Bla}. The representation is defined over a finite extension of $\Q_2$. Alternatively, for an absolutely irreducible realization over $\ov\Q_2$ choose four group matrices spanning the matrix algebra. Their entries generate a finite extension and the trace-pairing argument of Section~\ref{sec:finish} puts all matrices in it.
+
+The classical representation is absolutely irreducible over $G_K$. If restriction to an open subgroup becomes reducible over $\ov\Q_2$, pass to an open normal subgroup $N$ preserving an invariant line. Its translates span the two-dimensional space by irreducibility. If $N$ acts by scalars, choose a rational prime $p$ splitting completely in a finite Galois field over $\Q$ containing the fixed field of $N$, outside the excluded set. At a place above $p$ the two eigenvalues coincide, so $a_v^2=4p$, impossible in $\Q$. Otherwise there are exactly two $N$-invariant lines and $G_K$ permutes them transitively. In that basis the matrix $\operatorname{diag}(1,-1)$ intertwines $W$ with its twist by the nontrivial quadratic permutation character. Equality of good factors and strong multiplicity one give the excluded self-twist of $\pi$.
+
+Theorem~\ref{thm:main} supplies an elliptic curve over $K$ from $\app(W)$. Its good polynomials match at all but finitely many places. At any other auxiliary prime $\ell$, density and semisimplicity identify its scalar-extended Tate module with $W_{\pi,\ell}$. At a given finite $v$ choose $\ell$ different from its residue characteristic and apply Frobenius-semisimplified compatibility, retaining the monodromy operator. This gives the local factor and conductor exponent, as in \cite[Theorem 4.1]{Z}. The converse follows by taking the fixed curve. Forms with quadratic self-twist are treated separately in \cite[Theorem 5.1]{Z}; the single central simple algebra argument here is not being applied to a representation that splits after restriction.
+\end{proof}
+
+\topic{Conclusion} For this application one must still construct the geometric match of Hypothesis~\ref{hyp:G} or the residue tensors of Proposition~\ref{prop:levels}. We have not derived this from purity. Over arbitrary number fields we also do not construct the initial Galois representation of a general automorphic form or supply the geometric functional equation at bad places.
+
+\subsection*{Attribution}
+The matrix conditions, local seed construction, passage and counting architecture are from the anonymous development \cite{gln}. This companion draft gives a rank-two exposition and a different argument after matching. The new arguments in this text are offered for mathematical checking, without a priority claim. This AI-assisted draft has not undergone peer review.
+
+\enlargethispage{1.5\baselineskip}
+\begin{thebibliography}{99}
+\bibitem{Bla} D. Blasius, \href{https://doi.org/10.1007/978-3-8348-0352-8_2}{Hilbert modular forms and the Ramanujan conjecture}, in \emph{Noncommutative Geometry and Number Theory}, Aspects Math. E37 (2006), 35--56; \arx{math/0511007}.
+\bibitem{Fal} G. Faltings, \href{https://doi.org/10.1007/BF01388432}{Endlichkeitssätze für abelsche Varietäten über Zahlkörpern}, \emph{Invent. Math.} 73 (1983), 349--366; \href{https://doi.org/10.1007/BF01388572}{erratum}, 75 (1984), 381.
+\bibitem{GR} É. Gaudron and G. Rémond, \href{https://doi.org/10.1215/00127094-2782528}{Polarisations et isogénies}, \emph{Duke Math. J.} 163 (2014), 2057--2108, Théorème 1.4.
+\bibitem{Lob} S. Löbrich, \emph{A gap in the spectrum of the Faltings height}, \arx{1505.00602v3}, Definition 2.3 and Remark 2.1.
+\bibitem{Lom} D. Lombardo, \emph{Bounds for Serre's open image theorem for elliptic curves over number fields}, \arx{1403.3813v5}, Theorem 2.1 and Remark 2.2.
+\bibitem{Mil} J. S. Milne, \href{https://www.jmilne.org/math/CourseNotes/AV.pdf}{\emph{Abelian Varieties}}, v2.0 (2008), Part I, Sections 10 and 14; Part IV.
+\bibitem{New} J. Newton, \href{https://doi.org/10.2140/ant.2015.9.957}{Towards local-global compatibility for Hilbert modular forms of low weight}, \emph{Algebra Number Theory} 9 (2015), 957--980; \arx{1409.6535}.
+\bibitem{Paz} F. Pazuki, Theta height and Faltings height, \emph{Bulletin de la Société Mathématique de France} 140 (2012), 19--49; \arx{0907.1458v2}.
+\bibitem{Ser} J.-P. Serre, \emph{Local Fields}, Graduate Texts in Mathematics 67, Springer, 1979.
+\bibitem{SZ} A. Silverberg and Yu. G. Zarhin, \emph{Reduction of abelian varieties}, \arx{alg-geom/9602014v2}, Theorem 4.2.
+\bibitem{Sil} J. H. Silverman, \emph{Advanced Topics in the Arithmetic of Elliptic Curves}, Graduate Texts in Mathematics 151, Springer, 1994, Chapter V.
+\bibitem{gln} Anonymous, \href{https://github.com/constantterm/gln/tree/\rev}{\code{constantterm/gln}}, Lean source, revision \code{\rev}. In particular \up{Abelian/Defs}{35}{57}{the internal matching predicate}, \up{Abelian/Order/Main}{11}{18}{the gluing argument}, and \cl{Motives/Untwisting/Main}{9}{33}{the occurrence construction}. For the distinction between formal checks and interpretation see \href{https://math.mit.edu/~drew/gln/}{A. V. Sutherland's independent check record}.
+\bibitem{Z} Zhou Xinyi, \emph{The rational Eichler--Shimura problem over number fields: Tate realization and bad Euler factors}, companion research draft, 30 December 2026, Theorems 1.4, 4.1 and 5.1, Proposition 6.5.
+\end{thebibliography}
+\end{document}
