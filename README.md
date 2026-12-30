@@ -4,6 +4,8 @@
 
 Which rational Hecke eigenvalues of parallel weight two come from an elliptic curve or a quaternionic abelian surface? These three research drafts examine the hypotheses, the geometric realization problem, and the local factors at bad primes.
 
+**Proofs of the rational Eichler–Shimura conjecture over arbitrary totally real fields and its rational generalization over arbitrary number fields, conditional on the validity and correct classical interpretation of the relevant theorems in the anonymous&#x20;**`constantterm/gln`**&#x20;repository.**
+
 **Status.** The main paper gives a CM construction for dihedral forms over arbitrary number fields. The general result is conditional. The companion gives a criterion for geometric realization, not a construction of all the approximations required by that criterion. The manuscripts are AI-assisted research drafts, not peer-reviewed articles or fully formalized proofs.
 
 ## Reading guide
