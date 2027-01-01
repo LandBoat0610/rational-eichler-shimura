@@ -1,73 +1,55 @@
-# The rational Eichler–Shimura problem over number fields
+# Rational Eichler–Shimura over number fields
 
-[Main paper](ES-WeightTwo.pdf) · [Weight-one companion](WeightOne-Realization.pdf) · [Two obstructions](EichlerShimura_Zhou_Xinyi.pdf) · [中文导读](README-zh.md)
+**Zhou Xinyi** · Research draft, 1 January 2027 · [中文说明](README-zh.md)
 
-Which rational Hecke eigenvalues of parallel weight two come from an elliptic curve or a quaternionic abelian surface? These three research drafts examine the hypotheses, the geometric realization problem, and the local factors at bad primes.
+**[Read the paper (PDF, 29 pages)](Rational-ES.pdf)** · [XeLaTeX source](Rational-ES.tex) · [Theorem statements](Rational-ES.tex#L86-L110) · [Dependencies and limitations](Rational-ES.tex#L817-L828)
 
-**Proofs of the rational Eichler–Shimura conjecture over arbitrary totally real fields and its rational generalization over arbitrary number fields, conditional on the validity and correct classical interpretation of the relevant theorems in the anonymous&#x20;**`constantterm/gln`**&#x20;repository.**
+*Rational Eichler–Shimura over Arbitrary Number Fields via Geometric Reciprocity and Weight-One Realization*
 
-**Status.** The main paper gives a CM construction for dihedral forms over arbitrary number fields. The general result is conditional. The companion gives a criterion for geometric realization, not a construction of all the approximations required by that criterion. The manuscripts are AI-assisted research drafts, not peer-reviewed articles or fully formalized proofs.
+> **Status.** The general existence results are deductions from explicitly stated preprint inputs. The totally real case still uses a weight-one realization assertion. No Lean theorem or interpretation of a formal specification is used as a premise in this revision. This does not make the general existence argument unconditional on the basis of established results alone. The draft is AI-assisted and has not been independently peer-reviewed.
 
-## Reading guide
+## Problem and scope
 
-| Manuscript | What to look for | Files |
-|---|---|---|
-| **Tate realization and bad Euler factors** · 17 pp. | Start on p. 2. [Theorem 1.4](ES-WeightTwo.tex#L131) gives the classical reductions; [Theorem 1.5](ES-WeightTwo.tex#L141) states the deduction from the external Lean development. | [PDF](ES-WeightTwo.pdf) · [TeX](ES-WeightTwo.tex) |
-| **From 2-adic approximation to abelian varieties** · 18 pp. | Compare [Theorem 1.2](WeightOne-Realization.tex#L112) on p. 2 with [Hypothesis 9.1](WeightOne-Realization.tex#L515) on p. 15. The former handles given approximations; the latter is a sufficient input for producing them. | [PDF](WeightOne-Realization.pdf) · [TeX](WeightOne-Realization.tex) |
-| **Two obstructions to an Eichler–Shimura statement** · 18 pp. | [Theorems 1.1–1.2](EichlerShimura_Zhou_Xinyi.tex#L97-L106) distinguish a boundary system from a cuspidal example with nontrivial central character. Neither is a counterexample to the target below. | [PDF](EichlerShimura_Zhou_Xinyi.pdf) · [TeX](EichlerShimura_Zhou_Xinyi.tex) |
-
-The main paper and the obstruction paper overlap in their treatment of dihedral forms. For the additional descent criterion in terms of a singular modulus, see [§6 of the obstruction paper](EichlerShimura_Zhou_Xinyi.tex#L351-L360).
-
-## The target
-
-Let $K$ be a number field. Let $\pi$ be a cuspidal newform of parallel weight two, trivial central character, exact conductor $\mathfrak n$ and rational Hecke eigenvalues in the arithmetic normalization. At an unramified place set $P_v(\pi,T)=1-a_vT+q_vT^2$, where $q_v$ is the residue field size. The [target statement](ES-WeightTwo.tex#L93-L99) asks for a $K$-simple abelian variety $A/K$ of dimension $d$ with
+Let $K$ be a number field and let $\pi$ be a unitary cuspidal automorphic representation of $\mathrm{GL}_2(\mathbb A_K)$ of parallel weight two, with trivial central character and exact conductor $\mathfrak n$. Assume its arithmetic Hecke traces are rational outside a finite set. We ask for a $K$-simple abelian variety $A/K$ of dimension $d$ with
 
 $$
 \mathfrak f_A=\mathfrak n^d,\qquad P_v(A,T)=P_v(\pi,T)^d\quad\text{at every finite place }v.
 $$
 
-The alternatives are an elliptic curve or an abelian surface with an indefinite quaternion division algebra as its endomorphism algebra over $K$. If $K$ has a real place, only the elliptic case is possible.
+Here $P_v(\pi,q_v^{-s})=L_v(s-1/2,\pi_v)^{-1}$. The alternatives are an elliptic curve or an abelian surface whose endomorphism algebra over $K$ is an indefinite quaternion division algebra over $\mathbb Q$. A real embedding of $K$ rules out the surface. Simplicity is over $K$, not necessarily over an algebraic closure.
 
-## What is independent of the external proof?
+| Result | What the argument uses |
+| --- | --- |
+| [Theorem 1.1](Rational-ES.tex#L86-L102) · arbitrary number fields | Inputs R and T below, plus classical results. Includes the local Weil–Deligne comparison with monodromy away from the coefficient prime. |
+| [Theorem 1.2](Rational-ES.tex#L104-L106) · totally real fields | Classical Hilbert modular Galois representations replace R. T is still used at one coefficient prime. No odd-degree or finite discrete-series hypothesis is imposed. |
+| [Theorem 1.3](Rational-ES.tex#L108-L110) · dihedral forms | A [separate construction by complex multiplication](Rational-ES.tex#L681-L788), without R or T. It includes a descent criterion in terms of a singular modulus. |
 
-- **Dihedral forms.** [Theorem 5.1](ES-WeightTwo.tex#L343) gives the construction for forms with a nontrivial quadratic self-twist, including the bad factors and conductor.
-- **Dimension and uniqueness.** Given potential Tate realization, [Proposition 2.3](ES-WeightTwo.tex#L188) gives the dimension and endomorphism alternatives. [Lemma 2.5](ES-WeightTwo.tex#L208) gives uniqueness up to isogeny from point counts, not existence.
-- **Bad places.** [Proposition 3.4](ES-WeightTwo.tex#L276) uses a cyclic twist to isolate a single exceptional place. The implication is independent of the external development; the specified geometric functional equations are hypotheses.
-- **The rank-two criterion.** The companion treats a [strongly absolutely irreducible 2-adic representation](WeightOne-Realization.tex#L86-L109) with cyclotomic determinant and integral weight-one Frobenius polynomials. It allows varying fields of definition but controls their degrees, the stable Faltings heights and the changes of lattice relative to the precision. [Proposition 8.1](WeightOne-Realization.tex#L462) treats point selection, not the existence of compatible Tate tensors.
+## Arguments that can be reviewed separately
 
-## What remains conditional?
+- **[Common-ratio criterion, Theorem 7.1](Rational-ES.tex#L377-L420).** For an absolutely irreducible, finitely ramified plane with rational Frobenius traces almost everywhere and cyclotomic determinant, potential Tate occurrence is equivalent to matching an eigenvalue ratio on an open subgroup with one **fixed** Tate module. The criterion does not construct the comparison variety. Compare [Khare–Larsen](https://doi.org/10.5802/crmath.129) and [Paper XVII, §5](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/XVII/paper.tex#L2545).
+- **[One auxiliary functional equation, Theorem 9.5](Rational-ES.tex#L645-L679).** Given an abelian variety with an almost-everywhere Euler match, the specified Hasse–Weil equation for a single factor of a cyclic Weil restriction suffices to recover all exceptional polynomials and conductor exponents. The equation is a hypothesis, not an existence theorem or a full local parameter comparison.
+- **[Finite precision, §8](Rational-ES.tex#L444-L557).** A determinant test and a quantitative left-inverse bound reduce the comparison to controlled approximate maps. This variant requires an explicit small-prime estimate, obtained here under Dedekind ERH. The existence of the required maps is not deduced from purity.
+- **[Dihedral example, Example 10.2](Rational-ES.tex#L768-L788).** Over $\mathbb Q(\sqrt{-7})$ the calculation distinguishes level $(175)$, surface conductor $(175)^2$ and quaternion discriminant $35$. Compare [Cremona et al., §8](https://arxiv.org/abs/1907.12103v2). No first-discovery or database-identification claim is made.
 
-**Totally real fields.** [Theorem 4.1](ES-WeightTwo.tex#L315) reduces the problem to potential Tate realization at one auxiliary prime. No general Hasse–Weil functional equation is required. For non-dihedral Hilbert forms, [Corollary 10.1](WeightOne-Realization.tex#L567) reformulates the question in terms of controlled approximation. Constructing such approximations in general is the unresolved step in this independent argument. The companion identifies the [upstream gluing inputs](WeightOne-Realization.tex#L541-L564). Alternatively, [Proposition 6.5](ES-WeightTwo.tex#L502) uses the rank-two, 2-adic forward direction of `GaloisForm.sum` directly.
+## External inputs
 
-**Arbitrary number fields.** The main route uses [potential Tate realization](ES-WeightTwo.tex#L110) and the [geometric functional equation](ES-WeightTwo.tex#L118) for the resulting variety and one auxiliary abelian variety per exceptional place. This suffices for that argument; it is not a claim that every possible proof needs these functional equations.
+The [precise specializations](Rational-ES.tex#L133-L157) are taken from the written *Arithmetic Tensor Curve* preprints at OpenAI commit `a2bbc6fd79ca59f967fa6599169d1e688ca75185`:
 
-## External statements and verification
+- **R:** the automorphic-to-Galois direction of [VIII, Theorem 18.1](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/VIII/paper.tex#L5814).
+- **T:** the rank-two case of [XVII, Theorem 1.1](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/XVII/paper.tex#L211). For non-dihedral forms the alternative in [Proposition 7.2](Rational-ES.tex#L426-L435) still requires a fixed comparison variety.
 
-The main paper uses specific parts of [`Results.weights_zero_one_iff_abelian_varieties`](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Results/Main.lean#L211-L221) at the pinned revision of `constantterm/gln`:
+These preprint arguments have not been independently verified here. See the [source repository's status note](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/README.md). For the classical totally real input see [Barnet-Lamb–Gee–Geraghty–Taylor, Theorem 2.1.1](https://arxiv.org/abs/1010.2561v4). Related deductions with different inputs include [justin, Theorem B](https://hexagonmath.org/2612.11276v2) and [Minfeng Wu, Theorem 1](https://hexagonmath.org/2612.12506v1). This repository makes no priority claim.
 
-- [Matching via the quotient bijection](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Challenge.lean#L19305-L19341)
-- [Geometric functional equation](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Challenge.lean#L29356-L29361)
-- [Alternative Galois route for totally real fields](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Challenge.lean#L19287-L19303)
+## Earlier drafts and reproduction
 
-The companion instead examines an [internal matrix matching condition](https://github.com/constantterm/gln/blob/9924a353b78b2920c20fdf585ae0e302d6206451/Motives/AbelianVarieties/Shtukas/Abelian/Defs.lean#L35-L57). Checking a formal derivation is distinct from verifying its interpretation in classical mathematics. See [§8 of the main paper](ES-WeightTwo.tex#L560) and [Andrew V. Sutherland’s check record](https://math.mit.edu/~drew/gln/). The full external proof export was not replayed for these drafts.
+The [v1.01 release](https://github.com/LandBoat0610/rational-eichler-shimura/releases/tag/v1.01) ([archived DOI](https://doi.org/10.5281/zenodo.25775626)) contains the [earlier main paper](ES-WeightTwo.pdf), [weight-one companion](WeightOne-Realization.pdf) and [obstructions paper](EichlerShimura_Zhou_Xinyi.pdf). The older formal-interface materials belong to those drafts, not to the present argument. The DOI above identifies the earlier release only.
 
-### Reproduction
-
-All three sources use XeLaTeX with Latin Modern fonts and embedded bibliographies. From the repository root:
+Compile the current paper with a full TeX Live installation and Latin Modern fonts. The bibliography is embedded.
 
 ```sh
-for paper in ES-WeightTwo WeightOne-Realization EichlerShimura_Zhou_Xinyi; do
-  for pass in 1 2 3; do
-    xelatex -no-shell-escape -halt-on-error "$paper.tex" || exit 1
-  done
+for pass in 1 2 3 4; do
+  xelatex -no-shell-escape -halt-on-error Rational-ES.tex || exit 1
 done
 ```
 
-| Material | Scope |
-|---|---|
-| [EichlerShimuraChecks.lean](EichlerShimuraChecks.lean) | Checks the two-class operator model after the geometric calculation, a residue obstruction and rank arithmetic. Tested with Lean 4.12.0. |
-| [QuotientStep.lean](QuotientStep.lean) | Checks the abstract quotient argument, not the existence of the correspondence. Tested with Lean 4.12.0. |
-| [Projections.lean](Projections.lean) | Contains three projections from the external theorem. Not compiled here against the full pinned project. In an already built checkout of that project, run `lake env lean /absolute/path/to/Projections.lean`. |
-| [check_sources.py](check_sources.py) | `python3 check_sources.py --online` compares six pinned files and checks the main paper’s citation ranges. Offline: `python3 check_sources.py --checkout /path/to/gln --show`. This is a text check, not a Lean verifier. |
-
-Corrections are welcome. Please identify the manuscript, theorem or equation, and the step you would like checked.
+Corrections and pointers to prior work are welcome, especially for Theorems 7.1 and 9.5. Please give the version, theorem or equation number, and the first step that needs attention.
